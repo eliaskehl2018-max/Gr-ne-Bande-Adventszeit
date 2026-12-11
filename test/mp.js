@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const URL='file://../index.html';
 (async()=>{const b=await chromium.launch();const errs=[];
- async function player(name){const c=await b.newContext({viewport:{width:800,height:1000}});await c.addInitScript(()=>{try{localStorage.setItem('gb_mqtt','ws://localhost:8883')}catch(e){}});
+ async function player(name){const c=await b.newContext({viewport:{width:800,height:1000}});await c.addInitScript(u=>{try{localStorage.setItem('gb_mqtt',u)}catch(e){}},process.env.BROKER||'ws://localhost:8883');
   const p=await c.newPage();p.on('pageerror',e=>errs.push(name+': '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push(name+': '+m.text())});return p}
  const res={};
  for(const g of (process.env.G||'uno,skipbo,skyjo').split(',')){

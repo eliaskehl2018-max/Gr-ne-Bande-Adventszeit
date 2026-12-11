@@ -677,6 +677,9 @@ function fbAdapter(base){base=base.replace(/\/+$/,'');
 const MQTT_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],MQTT_PREFIX='gruenebande/v1/';
 function mqttAdapter(url,prefix){const te=new TextEncoder(),td=new TextDecoder();
  let ws=null,buf=new Uint8Array(0),pid=1,closed=false,ping=null,up=false,waiters=[],acks=new Map();const subs=new Map();
+ /* Fallback, falls der Server "retained" Nachrichten nicht (rechtzeitig) liefert: jedes Gerät merkt sich den letzten Stand jedes Themas,
+    zeigt eigene Änderungen sofort an und beantwortet Nachfragen neuer Mitspieler (über das Thema REQ). */
+ const cache=new Map(),REQ=prefix+'_req';
  const cat=(...a)=>{const n=a.reduce((x,y)=>x+y.length,0),o=new Uint8Array(n);let i=0;a.forEach(y=>{o.set(y,i);i+=y.length});return o};
  const s16=n=>new Uint8Array([n>>8&255,n&255]),str=t=>{const b=te.encode(t);return cat(s16(b.length),b)};
  const pkt=(h,body)=>{const l=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;l.push(d)}while(n>0);return cat(new Uint8Array([h,...l]),body)};
@@ -689,23 +692,29 @@ function mqttAdapter(url,prefix){const te=new TextEncoder(),td=new TextDecoder()
    if(t===2){up=body[1]===0;waiters.splice(0).forEach(w=>w(up))}
    else if(t===9){const id=body[0]<<8|body[1],f=acks.get(id);acks.delete(id);f&&f()}
    else if(t===3){const tl=body[0]<<8|body[1],topic=td.decode(body.slice(2,2+tl)),q=(h>>1)&3,msg=td.decode(body.slice(2+tl+(q?2:0)));
-    subs.forEach((cbs,f)=>{if(match(f,topic))cbs.forEach(cb=>{try{cb(topic,msg)}catch(e){}})})}}}
+    if(topic===REQ)answer(msg);else deliver(topic,msg)}}}
+ function deliver(topic,msg){if(msg)cache.set(topic,msg);else cache.delete(topic);subs.forEach((cbs,f)=>{if(match(f,topic))cbs.forEach(cb=>{try{cb(topic,msg)}catch(e){}})})}
+ /* Nachfrage beantworten: alle bekannten Stände zu diesem Thema (ohne retain, damit kein alter Stand gespeichert wird) */
+ function answer(f){if(typeof f!=='string'||!f.startsWith(prefix))return;cache.forEach((m,t)=>{if(m&&match(f,t))send(pkt(0x30,cat(str(t),te.encode(m))))})}
+ const ask=f=>send(pkt(0x30,cat(str(REQ),te.encode(f))));
  function open(){return new Promise((res,rej)=>{let done=false;const fin=(ok,e)=>{if(done)return;done=true;clearTimeout(to);ok?res():rej(e||new Error('keine Verbindung'))};
   const to=setTimeout(()=>{fin(false);try{ws.close()}catch(e){}},6000);
   try{ws=new WebSocket(url,'mqtt')}catch(e){return fin(false,e)}ws.binaryType='arraybuffer';buf=new Uint8Array(0);
-  ws.onopen=()=>{waiters.push(ok=>{if(ok){fin(true);[...subs.keys()].forEach(subscribe)}else fin(false)});
+  ws.onopen=()=>{waiters.push(ok=>{if(ok){fin(true);subscribe(REQ);[...subs.keys()].forEach(f=>subscribe(f).then(()=>ask(f)))}else fin(false)});
    ws.send(pkt(0x10,cat(str('MQTT'),new Uint8Array([4,2,0,30]),str('gb'+Math.random().toString(36).slice(2,12)))));
    clearInterval(ping);ping=setInterval(()=>send(new Uint8Array([0xC0,0])),20000)};
   ws.onmessage=e=>onData(e.data);
   ws.onclose=()=>{const was=up;up=false;clearInterval(ping);fin(false);if(!closed&&was)setTimeout(retry,800)}})}
  let delay=800;async function retry(){if(closed)return;try{await open();delay=800}catch(e){delay=Math.min(delay*2,8000);setTimeout(retry,delay)}}
  const ready=async()=>{for(let k=0;k<40&&!up;k++)await new Promise(r=>setTimeout(r,200));if(!up)throw new Error('Keine Verbindung zum Spieleserver')};
- const on=(f,cb)=>{let set=subs.get(f);const fresh=!set;if(fresh){set=new Set();subs.set(f,set)}set.add(cb);const p=subscribe(f);
-  return{p,off(){set.delete(cb);if(!set.size&&subs.get(f)===set){subs.delete(f);const id=pid=pid%65000+1;send(pkt(0xA2,cat(s16(id),str(f))))}}}};
- const pub=async(topic,msg)=>{await ready();if(!send(pkt(0x31,cat(str(topic),te.encode(msg)))))throw new Error('Senden fehlgeschlagen')};
+ const on=(f,cb)=>{let set=subs.get(f);const fresh=!set;if(fresh){set=new Set();subs.set(f,set)}set.add(cb);
+  cache.forEach((m,t)=>{if(m&&match(f,t))setTimeout(()=>{if(set.has(cb))try{cb(t,m)}catch(e){}},0)});
+  const p=subscribe(f).then(()=>ask(f));
+  return{p,off(){set.delete(cb);if(!set.size&&subs.get(f)===set){subs.delete(f);[...cache.keys()].forEach(t=>{if(match(f,t)&&![...subs.keys()].some(g=>match(g,t)))cache.delete(t)});const id=pid=pid%65000+1;send(pkt(0xA2,cat(s16(id),str(f))))}}}};
+ const pub=async(topic,msg)=>{await ready();if(!send(pkt(0x31,cat(str(topic),te.encode(msg)))))throw new Error('Senden fehlgeschlagen');setTimeout(()=>deliver(topic,msg),0)};
  const snap=m=>({exists:!!m,data:()=>JSON.parse(m)});
  const api={doc:p=>{const T=prefix+p;return{
-   get:async()=>{await ready();let got=null;const h=on(T,(t,m)=>{got=m});await h.p;await new Promise(r=>setTimeout(r,600));h.off();return snap(got)},
+   get:async()=>{await ready();let got=null;const h=on(T,(t,m)=>{got=m});await h.p;for(let k=0;k<12&&!got;k++)await new Promise(r=>setTimeout(r,150));h.off();return snap(got)},
    set:async d=>pub(T,JSON.stringify(d)),
    delete:async()=>pub(T,''),
    onSnapshot(cb,ecb){const h=on(T,(t,m)=>cb(snap(m)));return()=>h.off()}}},
