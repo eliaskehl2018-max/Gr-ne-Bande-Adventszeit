@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];
+ for(const g of ['uno','skipbo','skyjo']){const p=await b.newPage({viewport:{width:900,height:1000}});p.on('pageerror',e=>errs.push(g+': '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push(g+': '+m.text())});
+  await p.goto('file://../index.html');
+  await p.click('#crate',{force:true});await p.waitForSelector('[data-g="'+g+'"]');await p.click('[data-g="'+g+'"]');
+  await p.waitForSelector('#nm',{timeout:30000});await p.fill('#nm','Tester');await p.click('#mk');await p.waitForSelector('.code');
+  for(let i=0;i<3;i++){await p.click('#bot');await p.waitForTimeout(150)}
+  const code=await p.textContent('.code');await p.click('#go');await p.waitForTimeout(4000);
+  await p.screenshot({path:'/home/user/work/test/shot-'+g+'.png'});
+  const txt=await p.textContent('#app');console.log(g,'Code',code,'|',txt.slice(0,160).replace(/\s+/g,' '));
+  // zurück zur Kiste & neues Spiel öffnen (destroy/leave darf nichts kaputt machen)
+  await p.click('#back');await p.waitForTimeout(300);
+ }
+ console.log('Fehler:',errs.length?errs:'keine');await b.close()})();

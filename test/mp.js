@@ -1,0 +1,38 @@
+const {chromium}=require('playwright');
+const URL='file://../index.html';
+(async()=>{const b=await chromium.launch();const errs=[];
+ async function player(name){const c=await b.newContext({viewport:{width:800,height:1000}});await c.addInitScript(()=>{try{localStorage.setItem('gb_mqtt','ws://localhost:8883')}catch(e){}});
+  const p=await c.newPage();p.on('pageerror',e=>errs.push(name+': '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push(name+': '+m.text())});return p}
+ const res={};
+ for(const g of (process.env.G||'uno,skipbo,skyjo').split(',')){
+  const A=await player('A-'+g),B=await player('B-'+g);
+  await A.goto(URL+'#');await A.click('#crate',{force:true});await A.click('[data-g="'+g+'"]');
+  await A.waitForSelector('#nm',{timeout:15000});await A.fill('#nm','Anna');await A.click('#mk');await A.waitForSelector('.code',{timeout:15000});
+  const code=(await A.textContent('.code')).trim();
+  await B.goto(URL+'#'+g+'-'+code);await B.waitForSelector('#nm',{timeout:15000});await B.fill('#nm','Ben');await B.fill('#cd',code);await B.click('#jn');
+  await B.waitForSelector('.code',{timeout:15000});
+  await A.waitForFunction(()=>document.querySelector('#app').textContent.includes('Ben'),null,{timeout:10000});
+  await A.click('#bot');await A.waitForTimeout(800);
+  await A.click('#go');
+  await B.waitForFunction(()=>!document.querySelector('.code'),null,{timeout:10000});
+  // beide spielen: wer dran ist, macht einen einfachen gültigen Zug per Klick
+  let seen=0;
+  for(let step=0;step<60;step++){
+   for(const P of [A,B]){
+    const t=await P.textContent('#app');
+    if(!t.includes('Du bist dran')&&!t.includes('Decke 2')&&!t.includes('Decke jetzt')&&!t.includes('Ziehe vom')&&!t.includes('Tippe eine eigene'))continue;
+    const C=(sel,i=0)=>P.evaluate(([s,i])=>{const e=document.querySelectorAll(s)[i];if(e){e.click();return true}return false},[sel,i]);
+    const T=()=>P.textContent('#app');
+    if(g==='uno'){if(!(await C('#pd'))){const n=(await P.$$('#hand .card')).length;let done=false;for(let i=0;i<n&&!done;i++){await C('#hand .card',i);await P.waitForTimeout(120);if(await C('.cols button'))done=true;else if(!(await T()).includes('Du bist dran'))done=true}
+      if(!done){if(!(await C('#ps')))await C('#dk')}}}
+    if(g==='skyjo'){const t2=await T();if(t2.includes('Decke')&&(await P.$$('[data-a="sl"].bk')).length)await C('[data-a="sl"].bk');else if(t2.includes('Ziehe vom'))await C('#drawp');else await C('[data-a="sl"]')}
+    if(g==='skipbo'){await C('#fin');await P.waitForTimeout(200);if(await C('[data-a="fh"]')){await P.waitForTimeout(100);await C('[data-a="fd"]')}else await C('#endt')}
+    seen++;await P.waitForTimeout(300)}
+   await A.waitForTimeout(300)}
+  const la=await A.textContent('#app small'),lb=await B.textContent('#app small');
+  // Synchronität: beide sehen denselben Log
+  await A.waitForTimeout(1500);const sa=(await A.textContent('#app')).match(/(\S+ (legt|zieht|deckt|nimmt|passt|beendet)[^.!]*)/),sb=(await B.textContent('#app')).match(/(\S+ (legt|zieht|deckt|nimmt|passt|beendet)[^.!]*)/);
+  res[g]={code,menschenZuege:seen,logA:sa&&sa[1].slice(0,60),logB:sb&&sb[1].slice(0,60)};
+  await A.screenshot({path:'mp-'+g+'-A.png'});await B.screenshot({path:'mp-'+g+'-B.png'});
+  await A.context().close();await B.context().close()}
+ console.log(JSON.stringify(res,null,1));console.log('Fehler:',errs.length?errs.slice(0,8):'keine');await b.close()})().catch(e=>{console.error('ABBRUCH',e.message);process.exit(1)});
