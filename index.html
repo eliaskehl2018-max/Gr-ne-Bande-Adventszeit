@@ -124,6 +124,28 @@ body.m-menu{overflow-x:hidden}
 @keyframes lofa{from{transform:perspective(600px) translateY(-190px) rotate(12deg) rotateY(180deg) scale(.7);opacity:0}35%{opacity:1}to{transform:perspective(600px) rotateY(0deg)}}
 @media(prefers-reduced-motion:reduce){#crw,.fire,.ice,.snow i,#hint{animation:none}}
 
+/* UNO: Animationen an den Spielernamen */
+.pl{position:relative;display:inline-block}
+.evb{position:absolute;left:50%;top:-8px;z-index:4;pointer-events:none;white-space:nowrap;background:#c62828;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 7px;font:800 14px/1.4 system-ui;text-shadow:none;animation:evb 1.9s ease-out both}
+.evb.s{background:#3a3a3a}.evb.p{background:#1d4a2d}
+@keyframes evb{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}14%{opacity:1;transform:translate(-50%,-12px) scale(1.12)}75%{opacity:1;transform:translate(-50%,-20px) scale(1)}100%{opacity:0;transform:translate(-50%,-32px)}}
+.ev-draw{animation:evd .8s ease-out both}
+@keyframes evd{0%{transform:scale(1)}25%{transform:scale(1.14)}55%{transform:scale(.96)}100%{transform:scale(1)}}
+.ev-skip{animation:evs 1.3s ease-in-out both}
+@keyframes evs{0%,100%{transform:none;filter:none}12%,40%,68%{transform:translateX(-5px) rotate(-2deg)}26%,54%,82%{transform:translateX(5px) rotate(2deg)}30%,85%{filter:grayscale(1) brightness(.65)}}
+.ev-pass{animation:evd .6s ease-out both}
+.arr{display:inline-block;color:#ffd96b;font:800 18px system-ui;opacity:.75}
+.arr.spin{animation:spin 1s ease-in-out both}
+@keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.6);opacity:1}100%{transform:rotate(360deg) scale(1)}}
+.revt{position:fixed;left:50%;top:38%;z-index:40;pointer-events:none;font:800 30px Georgia,serif;color:#fff;background:#1d4a2dee;border:2px solid #d4af37;border-radius:14px;padding:8px 18px;text-shadow:0 2px 6px #000;animation:revt 1.9s ease-out both}
+@keyframes revt{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-12deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(0)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.95)}}
+@media(prefers-reduced-motion:reduce){.evb,.ev-draw,.ev-skip,.ev-pass,.arr.spin,.revt{animation-duration:.01s}}
+/* Gelbe Hinweis-Schimmer bewusst dezent (selber denken!) */
+@keyframes pl{from{box-shadow:0 0 0 #d4af3700}to{box-shadow:0 0 7px #d4af3766}}.pulse{border-color:#d4af37aa}
+.pl.t{border-color:#d4af37bb;box-shadow:0 0 4px #d4af3755}
+.pb.t{border-color:#d4af37aa;box-shadow:0 0 4px #d4af3744}
+.okt{box-shadow:0 0 5px #d4af3755;border-color:#d4af37aa!important}
+@keyframes glow{from{box-shadow:0 0 0 1px #d4af3766}to{box-shadow:0 0 0 2px #d4af37aa,0 0 6px #ffd96b44}}
 </style></head>
 <body class="m-menu"><div id="hub"><button class="btn s" id="back">← Kiste</button></div><div id="tl">Mattis gewonnene Runden</div>
 <div id="menu"><h1>Grüne Bande Adventstreffen 3</h1><p class="sub" style="margin:0">Spielesammlung</p>
@@ -197,38 +219,40 @@ const tp=s=>s.disc[s.disc.length-1];
 const ok=(c,s,h)=>c.c==='w'?(c.v!=='+4'||!h.some(x=>x.c===s.color)):(c.c===s.color||c.v===tp(s).v);
 function norm(g){if(!g||!g.order)return g;const A=x=>Array.isArray(x)?x:(x&&typeof x==='object'?Object.values(x):[]),O=x=>x&&typeof x==='object'?x:{};
  g.order=A(g.order);g.names=O(g.names);g.wins=O(g.wins);g.auto=O(g.auto);g.deck=A(g.deck);g.disc=A(g.disc);g.hands=O(g.hands);g.order.forEach(id=>{g.hands[id]=A(g.hands[id])});
- if(g.pend===undefined)g.pend=null;if(g.winner===undefined)g.winner=null;g.drawn=!!g.drawn;g.dir=g.dir===-1?-1:1;return g}
+ if(g.pend===undefined)g.pend=null;if(g.winner===undefined)g.winner=null;g.drawn=!!g.drawn;g.dir=g.dir===-1?-1:1;g.ev=A(g.ev);return g}
 const live=g=>!!g&&g.phase==='play',isB=id=>GB.isBot(G,id),myTurn=()=>live(G)&&G.order[G.turn]===me&&!isB(me);
 function draw(s,id,n){for(let i=0;i<n;i++){if(!s.deck.length){const t=s.disc.pop();s.deck=shuffle(s.disc.splice(0));s.disc=[t]}if(!s.deck.length)break;s.hands[id].push(s.deck.splice(rnd(s.deck.length),1)[0])}}
-const clone=()=>JSON.parse(JSON.stringify(G));
+const clone=()=>{const s=JSON.parse(JSON.stringify(G));s.ev=[];return s};
+/* Ereignisse für die Namens-Animationen: {k:'draw'|'skip'|'rev', id, n} */
+const ev=(s,k,id,n)=>{(s.ev=s.ev||[]).push({k,id:id||'',n:n||0})};
 function adv(s,k){const n=s.order.length;s.turn=((s.turn+s.dir*k)%n+n)%n;s.drawn=false}
 const W=GB.writer(()=>db,()=>'games/'+KEY+'_'+code,e=>{err='Speichern fehlgeschlagen: '+(e.message||e.code);render()});
-function save(s){s.seq=(s.seq||0)+1;G=s;render();W.push(s)}
+function save(s){s.seq=(s.seq||0)+1;s.evq=s.seq;s.evt=Date.now();s.ev=s.ev||[];G=s;render();W.push(s)}
 function start(){if(!G||G.host!==me||(G.phase!=='lobby'&&G.phase!=='over'))return;if(P.length<2)return note('Mindestens 2 Spieler nötig.');const ids=GB.seats(P,G.host,8);
- const s={phase:'play',host:G.host,order:ids,names:{},hands:{},deck:mkDeck(),disc:[],color:'',turn:0,dir:1,drawn:false,log:'Los geht’s!',winner:null,pend:null,wins:G.wins||{},auto:{},round:(G.round||0)+1,gid:GB.gid(),created:G.created};
+ const s={phase:'play',ev:[],host:G.host,order:ids,names:{},hands:{},deck:mkDeck(),disc:[],color:'',turn:0,dir:1,drawn:false,log:'Los geht’s!',winner:null,pend:null,wins:G.wins||{},auto:{},round:(G.round||0)+1,gid:GB.gid(),created:G.created};
  ids.forEach(i=>{s.names[i]=P.find(p=>p.id===i).name;s.hands[i]=[];draw(s,i,7)});
  let f;do{f=s.deck.splice(rnd(s.deck.length),1)[0];if(f.c==='w')s.deck.push(f)}while(f.c==='w');
  s.disc=[f];s.color=f.c;const n0=ids.length,f0=s.names[ids[0]];
- if(f.v==='S'||(f.v==='R'&&n0===2)){s.turn=1%n0;s.log='Startkarte: '+f0+' setzt aus'}
- else if(f.v==='R'){s.dir=-1;s.log='Startkarte ⇄: Spielrichtung gedreht'}
- else if(f.v==='+2'){draw(s,ids[0],2);s.turn=1%n0;s.log='Startkarte +2: '+f0+' zieht 2 Karten und setzt aus'}
+ if(f.v==='S'||(f.v==='R'&&n0===2)){s.turn=1%n0;s.log='Startkarte: '+f0+' setzt aus';ev(s,'skip',ids[0])}
+ else if(f.v==='R'){s.dir=-1;s.log='Startkarte ⇄: Spielrichtung gedreht';ev(s,'rev')}
+ else if(f.v==='+2'){draw(s,ids[0],2);s.turn=1%n0;s.log='Startkarte +2: '+f0+' zieht 2 Karten und setzt aus';ev(s,'draw',ids[0],2);ev(s,'skip',ids[0])}
  save(s)}
 let bt=null,bk='';
 function play(i,col,who=me){if(!live(G)||G.order[G.turn]!==who||G.pend)return;{const h0=G.hands[who],c0=h0&&h0[i];if(!c0||(G.drawn&&i!==h0.length-1)||!ok(c0,G,h0.filter((_,j)=>j!==i)))return;if(c0.c==='w'&&!CC[col])return}
  const s=clone(),h=s.hands[who],c=h.splice(i,1)[0],nm=s.names[who];s.disc.push(c);s.by=who;s.color=c.c==='w'?col:c.c;
  let m=nm+' legt '+lab(c)+(c.c==='w'?' ('+CN[col]+')':'');
- if(who===me){if(h.length===1&&!armed){draw(s,who,2);m+=' – UNO vergessen, +2!'}armed=false}
+ if(who===me){if(h.length===1&&!armed){draw(s,who,2);m+=' – UNO vergessen, +2!';ev(s,'draw',who,2)}armed=false}
  const n=s.order.length,nx=s.order[((s.turn+s.dir)%n+n)%n];
  if(!h.length){s.phase='over';s.winner=who;s.wins[who]=(s.wins[who]||0)+1;m+=' – und gewinnt die Runde!'}
- else if(c.v==='S'||(c.v==='R'&&n===2))adv(s,2);
- else if(c.v==='R'){s.dir*=-1;adv(s,1)}
+ else if(c.v==='S'||(c.v==='R'&&n===2)){ev(s,'skip',nx);if(c.v==='R')ev(s,'rev');adv(s,2)}
+ else if(c.v==='R'){s.dir*=-1;ev(s,'rev');adv(s,1)}
  else if(c.v==='+2'||c.v==='+4'){const k=+c.v;s.pend={n:k,from:who};adv(s,1);m+=' → '+s.names[nx]+' muss '+k+' Karten ziehen'}
  else adv(s,1);
  s.log=m;pick=null;save(s)}
-function takePend(who=me){if(!live(G)||!G.pend||G.order[G.turn]!==who)return;const s=clone(),k=s.pend.n,fr=s.names[s.pend.from]||'?';draw(s,who,k);s.log=s.names[who]+' zieht '+k+' Karten (+'+k+' von '+fr+')';s.pend=null;adv(s,1);save(s)}
-function take(who=me){if(!live(G)||G.pend||G.drawn||G.order[G.turn]!==who)return;const s=clone(),h=s.hands[who],b=h.length,nm=s.names[who];draw(s,who,1);
+function takePend(who=me){if(!live(G)||!G.pend||G.order[G.turn]!==who)return;const s=clone(),k=s.pend.n,fr=s.names[s.pend.from]||'?';const b0=s.hands[who].length;draw(s,who,k);ev(s,'draw',who,s.hands[who].length-b0);ev(s,'skip',who);s.log=s.names[who]+' zieht '+k+' Karten (+'+k+' von '+fr+')';s.pend=null;adv(s,1);save(s)}
+function take(who=me){if(!live(G)||G.pend||G.drawn||G.order[G.turn]!==who)return;const s=clone(),h=s.hands[who],b=h.length,nm=s.names[who];draw(s,who,1);if(h.length>b)ev(s,'draw',who,1);
  if(h.length>b&&ok(h[h.length-1],s,h.slice(0,-1))){s.drawn=true;s.log=nm+' zieht eine Karte'}else{adv(s,1);s.log=nm+' zieht und passt'}save(s)}
-function pass(who=me){if(!live(G)||G.pend||G.order[G.turn]!==who)return;const s=clone();adv(s,1);s.log=s.names[who]+' passt';save(s)}
+function pass(who=me){if(!live(G)||G.pend||G.order[G.turn]!==who)return;const s=clone();ev(s,'pass',who);adv(s,1);s.log=s.names[who]+' passt';save(s)}
 const BR=GB.botRunner({G:()=>G,P:()=>P,me:()=>me,dead:()=>__dead,live,delay:1100,go:id=>botGo(id),
  fallback:id=>{if(G.pend)takePend(id);else if(G.drawn)pass(id);else take(id)}});
 const botTick=()=>BR.tick();
@@ -253,6 +277,14 @@ function sub(){unsubs.forEach(u=>u());unsubs=[
  db.collection('games/'+KEY+'_'+code+'/p').onSnapshot(s=>{P=s.docs.map(d=>d.data());render()},()=>{})]}
 const card=(c,i,cls='',sty='')=>`<div class="card ${c.c==='w'?'w ':''}${cls}" ${i>=0?'data-i="'+i+'"':''} style="${(c.c==='w'?'':'background:'+CC[c.c]+';')+sty}">${c.c==='w'?(c.v==='+4'?'<b class="bd4">+4</b>':'<i class="bdw"></i>'):lab(c)}</div>`;
 let an={t:0,from:0},ar=-1,ph=0,pk='',lt=0,lcl='',nt=null,offline=false;
+/* Namens-Animationen: läuft über die Zeit, damit ein neues Zeichnen der Seite die Animation nicht neu startet */
+let evSeen='',evA={},revT=0;const EVD=1900;
+function evTrack(s){const k=(s.gid||'')+':'+s.round+':'+(s.evq||0);if(k===evSeen)return;evSeen=k;if(s.evq!==s.seq||Math.abs(Date.now()-(s.evt||0))>8000)return;const now=Date.now();
+ (s.ev||[]).forEach(e=>{if(e.k==='rev'){revT=now;return}const a=evA[e.id]&&now-evA[e.id].t<EVD?evA[e.id]:{t:now,l:[]};a.t=now;
+  if(e.k==='draw')a.l.push({c:'d',x:'+'+e.n+' 🂠'});else if(e.k==='skip')a.l.push({c:'s',x:'⊘ setzt aus'});else if(e.k==='pass')a.l.push({c:'p',x:'passt'});evA[e.id]=a})}
+function evChip(id){const a=evA[id];if(!a)return{c:'',b:''};const el=Date.now()-a.t;if(el>EVD){delete evA[id];return{c:'',b:''}}
+ const d='animation-delay:-'+el+'ms',sk=a.l.some(x=>x.c==='s'),dr=a.l.some(x=>x.c==='d');
+ return{c:(sk?' ev-skip':dr?' ev-draw':' ev-pass'),s:d,b:a.l.map((x,i)=>`<b class="evb ${x.c}" style="${d};top:${-8-i*22}px">${x.x}</b>`).join('')}}
 function localDb(){const st=new Map(),dl=[],cl=[],nf=()=>Promise.resolve().then(()=>{dl.forEach(f=>f());cl.forEach(f=>f())}),sd=p=>({exists:st.has(p),data:()=>JSON.parse(JSON.stringify(st.get(p)))});
  return{doc:p=>({get:async()=>sd(p),set:async d=>{st.set(p,JSON.parse(JSON.stringify(d)));nf()},delete:async()=>{st.delete(p);nf()},onSnapshot(cb){const f=()=>cb(sd(p));dl.push(f);f();return()=>{const i=dl.indexOf(f);if(i>=0)dl.splice(i,1)}}}),
  collection:p=>({onSnapshot(cb){const f=()=>cb({docs:[...st].filter(([k])=>k.startsWith(p+'/')&&k.split('/').length===p.split('/').length+1).map(([k,v])=>({data:()=>v}))});cl.push(f);f();return()=>{const i=cl.indexOf(f);if(i>=0)cl.splice(i,1)}}})}}
@@ -272,7 +304,9 @@ function render(){if(__dead)return;const a=$('#app');let h=`<h1>Grüne Bande Adv
   const dkey=s.round+':'+s.disc.length;if(dkey!==pk){lcl=pk&&pk.split(':')[0]==s.round?(s.by===me?'lm':'lof'):'';lt=Date.now();pk=dkey}
   const stuck=my&&!s.drawn&&!s.pend&&!mine.some((c,i)=>ok(c,s,mine.filter((_,j)=>j!==i)));
   const el=Date.now()-lt,anc=(c,i)=>{const d=(i-an.from)*110-(Date.now()-an.t);return i>=an.from&&d>-900?card(c,i,an.k||'dealf','animation-delay:'+d+'ms'):card(c,i)};
-  h+=`<div class="row" style="justify-content:center">${s.order.map(i=>`<span class="pl ${i===s.order[s.turn]&&s.phase==='play'?'t':''}">${esc(s.names[i])}${i===me?' (du)':''}${isB(i)?' 🤖':''} · ${s.hands[i].length} <i class="mb bk"></i>${s.wins[i]?' · 🏆'+s.wins[i]:''}</span>`).join('')}</div>
+  evTrack(s);const rel=Date.now()-revT,rv=rel<EVD,arr=`<span class="arr${rv?' spin':''}" ${rv?`style="animation-delay:-${rel}ms"`:''}>${s.dir===1?'→':'←'}</span>`;
+  if(rv)h+=`<div class="revt" style="animation-delay:-${rel}ms">⇄ Richtungswechsel!</div>`;
+  h+=`<div class="row" style="justify-content:center">${s.order.map(i=>{const e=evChip(i);return `<span class="pl ${i===s.order[s.turn]&&s.phase==='play'?'t':''}${e.c}" style="${e.s||''}">${e.b}${esc(s.names[i])}${i===me?' (du)':''}${isB(i)?' 🤖':''} · ${s.hands[i].length} <i class="mb bk"></i>${s.wins[i]?' · 🏆'+s.wins[i]:''}</span>`}).join(arr)}</div>
   <div class="box row" style="justify-content:center;gap:22px"><div style="text-align:center"><div class="card big bk ${stuck?'pulse':''}" id="dk" style="cursor:${my?'pointer':'default'}"></div><small>${s.deck.length} Karten</small></div><div style="text-align:center">${card(tp(s),-1,'big '+(lcl&&el<900?lcl:''),'animation-delay:-'+el+'ms;'+(tp(s).c==='w'?'border-color:'+CC[s.color]+';box-shadow:0 0 14px '+CC[s.color]:''))}<br><span class="dot" style="background:${CC[s.color]}"></span> <b>Weiter in ${CN[s.color]}</b></div></div>
   <p style="text-align:center;margin:6px 0"><small>${esc(s.log)}</small></p>${stuck?'<p style="text-align:center;color:var(--gold);margin:4px 0"><b>Keine passende Karte – zieh eine vom Stapel!</b></p>':''}`;
   if(s.pend&&s.phase==='play'){const vi=s.order[s.turn],fr=esc(s.names[s.pend.from]||'?'),k=s.pend.n;
