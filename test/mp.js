@@ -25,14 +25,14 @@ const URL='file:///home/user/work/gruene-bande-spielesammlung.html';
     const T=()=>P.textContent('#app');
     if(g==='uno'){if(!(await C('#pd'))){const n=(await P.$$('#hand .card')).length;let done=false;for(let i=0;i<n&&!done;i++){await C('#hand .card',i);await P.waitForTimeout(120);if(await C('.cols button'))done=true;else if(!(await T()).includes('Du bist dran'))done=true}
       if(!done){if(!(await C('#ps')))await C('#dk')}}}
-    if(g==='skyjo'){const t2=await T();if(t2.includes('Decke')&&(await P.$$('[data-a="sl"].bk')).length)await C('[data-a="sl"].bk');else if(t2.includes('Ziehe vom'))await C('#drawp');else await C('[data-a="sl"]')}
+    if(g==='skyjo'){const t2=await T();if(t2.includes('Decke')&&(await P.$$('[data-a="sl"].bk')).length)await C('[data-a="sl"].bk');else if(t2.includes('Ziehe vom'))await C('#drawp');else if(t2.includes('Tippe eine eigene')&&step%2===0){await C('#disc');globalThis.DISC=(globalThis.DISC||0)+1}else await C('[data-a="sl"]')}
     if(g==='skipbo'){await C('#fin');await P.waitForTimeout(200);if(await C('[data-a="fh"]')){await P.waitForTimeout(100);await C('[data-a="fd"]')}else await C('#endt')}
     seen++;await P.waitForTimeout(300)}
    await A.waitForTimeout(300)}
   const la=await A.textContent('#app small'),lb=await B.textContent('#app small');
   // Synchronität: beide sehen denselben Log
   await A.waitForTimeout(1500);const sa=(await A.textContent('#app')).match(/(\S+ (legt|zieht|deckt|nimmt|passt|beendet)[^.!]*)/),sb=(await B.textContent('#app')).match(/(\S+ (legt|zieht|deckt|nimmt|passt|beendet)[^.!]*)/);
-  res[g]={code,menschenZuege:seen,logA:sa&&sa[1].slice(0,60),logB:sb&&sb[1].slice(0,60)};
+  res[g]={ablageNachZiehen:globalThis.DISC||0,code,menschenZuege:seen,logA:sa&&sa[1].slice(0,60),logB:sb&&sb[1].slice(0,60)};
   await A.screenshot({path:'mp-'+g+'-A.png'});await B.screenshot({path:'mp-'+g+'-B.png'});
   await A.context().close();await B.context().close()}
  console.log(JSON.stringify(res,null,1));console.log('Fehler:',errs.length?errs.slice(0,8):'keine');await b.close()})().catch(e=>{console.error('ABBRUCH',e.message);process.exit(1)});
