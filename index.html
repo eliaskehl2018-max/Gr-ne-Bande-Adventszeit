@@ -802,7 +802,7 @@ const KB_IMG='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsHCAoIBws
 /* ===== Minispiel „Kabelsalat“: alle Handys an den richtigen Strom hängen ===== */
 function mount_kabel(root){let dead=false;const tm=[];const T=(f,d)=>{tm.push(setTimeout(()=>{if(!dead)f()},d))};
 /* Level: n = Anzahl Handys, k = Knickpunkte pro Kabel (mehr = verknoteter) */
-const LV=[{n:3,k:1,a:.3},{n:4,k:2,a:.45},{n:4,k:3,a:.7},{n:5,k:3,a:.9},{n:5,k:4,a:1}],PC=['#3a3a3c','#dcdce0','#232325','#e9d2b0','#4a4a4e','#c9c9ce','#2f3136','#f0e0c4','#8e8e93','#d7c3a0'];
+const LV=[{n:4,k:2,a:.6},{n:5,k:3,a:.8},{n:5,k:4,a:1},{n:6,k:4,a:1},{n:7,k:5,a:1}],PC=['#3a3a3c','#dcdce0','#232325','#e9d2b0','#4a4a4e','#c9c9ce','#2f3136','#f0e0c4','#8e8e93','#d7c3a0'];
 let W=360;const H=640,TOP=86,BOT=528,best=+(()=>{try{return localStorage.getItem('gb_kabel_best')||0}catch(e){return 0}})();
 let lvl=0,sel=null,done={},miss=0,stars=[],L=null;
 const rnd=GB.rnd,r=(a,b)=>a+Math.random()*(b-a);
@@ -971,7 +971,7 @@ function goBack(){const c=document.body.className;
 function showScene(k,enter){closePick();if(cur){cur.inst.destroy();cur.el.remove();cur=null}
  if(location.hash)clearHash();
  const S=SCENES[k],box=$m('#scn');document.body.className='m-'+k;setBack();
- box.innerHTML=`<h1>${S.t}</h1><div class="sc-wrap"><div class="sc-st${enter?' in':''}" style="--ar:${S.ar}"><img src="${S.img}" alt="" draggable="false">${S.doors.map((d,i)=>`<button class="sc-door" data-d="${i}" aria-label="${d.lab}" style="left:${d.l}%;top:${d.t}%;width:${d.w}%;height:${d.h}%"><span class="sc-lab ${d.la||''}">${d.lab}</span></button>`).join('')}${(S.frames||[]).map((f,i)=>`<button class="sc-frame" data-f="${i}" aria-label="Bilderrahmen" style="left:${f.l}%;top:${f.t}%;width:${f.w}%;height:${f.h}%"><i style="left:${((f.fl-f.l)/f.w*100).toFixed(1)}%;top:${((f.ft-f.t)/f.h*100).toFixed(1)}%;width:${(f.fw/f.w*100).toFixed(1)}%;height:${(f.fh/f.h*100).toFixed(1)}%"></i></button>`).join('')}</div></div>`;
+ box.innerHTML=`<h1>${S.t}</h1><div class="sc-wrap"><div class="sc-st${enter?' in':''}" style="--ar:${S.ar}"><img src="${S.img}" alt="" draggable="false">${S.doors.map((d,i)=>`<button class="sc-door" data-d="${i}" aria-label="${d.lab}" style="left:${d.l}%;top:${d.t}%;width:${d.w}%;height:${d.h}%"></button>`).join('')}${(S.frames||[]).map((f,i)=>`<button class="sc-frame" data-f="${i}" aria-label="Bilderrahmen" style="left:${f.l}%;top:${f.t}%;width:${f.w}%;height:${f.h}%"><i style="left:${((f.fl-f.l)/f.w*100).toFixed(1)}%;top:${((f.ft-f.t)/f.h*100).toFixed(1)}%;width:${(f.fw/f.w*100).toFixed(1)}%;height:${(f.fh/f.h*100).toFixed(1)}%"></i></button>`).join('')}</div></div>`;
  const st=box.querySelector('.sc-st');
  st.addEventListener('click',e=>{const fr=e.target.closest&&e.target.closest('[data-f]');if(fr&&!st.classList.contains('sc-busy'))return playOuttake(S.frames[+fr.dataset.f].v);const b=e.target.closest&&e.target.closest('[data-d]');if(b&&!st.classList.contains('sc-busy'))openDoor(st,S,S.doors[+b.dataset.d])});
  try{window.scrollTo(0,0)}catch(e){}}
