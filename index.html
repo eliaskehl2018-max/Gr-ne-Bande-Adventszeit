@@ -827,15 +827,15 @@ function svg(){const {n,xs,cab,pw,col}=L;let s=`<svg viewBox="0 0 ${W} ${H}" cla
   <rect x="${x-8.5}" y="${y+h/2-4.5}" width="15" height="8" class="kb-bat"/><text x="${x}" y="${y+h/2+22}" text-anchor="middle" font-size="13" class="kb-bolt">⚡</text></g>`});
  return s+'</svg>'}
 function draw(){const n=L.n;root.innerHTML=`<div class="kb-game"><div class="row" style="justify-content:space-between;margin:2px 0 6px"><b style="color:var(--gold)">🔌 Daily Business · Level ${lvl+1}/${LV.length}</b><span id="kbm">Fehler: ${miss}</span></div>
- <p class="kb-help" id="kbh">Tippe auf einen <b>Stecker</b> oben und dann auf das <b>Handy</b>, in das genau dieses Kabel führt. Folge dem Kabel mit den Augen!</p>
+ <p class="kb-help" id="kbh"></p>
  ${svg()}<div class="row" style="justify-content:center;margin-top:6px"><button class="btn s" data-k="new">🔀 Neu verknoten</button><button class="btn s" data-k="pic">🖼 Zum Bild</button></div></div>`}
 const msg=(t)=>{const e=root.querySelector('#kbh');if(e)e.innerHTML=t};
 function pick(q,p){const c=L.cab[q];if(c.to===p){done[q]=1;const plug=root.querySelector('#kp'+q),ph=root.querySelector('#kh'+p);
   plug.classList.add('in');root.querySelector('#kc'+q).classList.add('on');root.querySelector('#ku'+q).classList.add('on');ph.classList.add('chg');
-  msg(['Richtig! ⚡ Das Handy lädt.','Super, passt!','Genau – Strom fließt!','Klasse!'][rnd(4)]);
+  msg('Richtig ⚡');
   if(Object.keys(done).length===L.n)T(win,1300)}
  else{miss++;root.querySelector('#kbm').textContent='Fehler: '+miss;const ph=root.querySelector('#kh'+p);ph.classList.remove('bad');void ph.getBBox();ph.classList.add('bad');T(()=>ph.classList.remove('bad'),700);
-  msg('Leider falsch – dieses Kabel führt woanders hin. Schau noch mal genau!')}
+  msg('Falsch ✗')}
  sel=null;root.querySelectorAll('.kb-sel').forEach(e=>e.classList.remove('kb-sel'))}
 function win(){const st=miss===0?3:miss<=2?2:1;stars[lvl]=st;const last=lvl===LV.length-1;
  const tot=stars.reduce((a,b)=>a+(b||0),0);if(last){try{if(tot>best)localStorage.setItem('gb_kabel_best',tot)}catch(e){}}
@@ -847,15 +847,15 @@ function start(){root.innerHTML=`<div class="kb-ban">🔌 Bitte helft mit, alle 
  <div class="kb-stage" id="kbs"><img src="${KB_IMG}" alt="Büro der Grünen Bande mit Handys und Ladekabel auf dem Tisch">
  <button class="kb-hs" data-k="go" style="left:37%;top:87.2%;width:42.5%;height:8.6%" aria-label="Handys"><span>📱 Handys</span></button>
  <button class="kb-hs" data-k="go" style="left:74.6%;top:87%;width:19.4%;height:11%" aria-label="Ladekabel"><span>🔌 Kabel</span></button>
- <div class="kb-flash">⚡</div></div><p class="kb-tip">👆 Tippe auf die Handys oder das Ladekabel</p>`}
+ <div class="kb-flash">⚡</div></div>`}
 function go(){const s=root.querySelector('#kbs');if(!s||s.classList.contains('zoom'))return;s.classList.add('zoom');T(()=>{lvl=0;stars=[];level()},1150)}
 root.addEventListener('click',e=>{const t=e.target,k=t.closest&&t.closest('[data-k]');
  if(k){const a=k.dataset.k;if(a==='go')return go();if(a==='pic')return start();if(a==='new')return level();if(a==='next'){lvl++;return level()}if(a==='again'){lvl=0;stars=[];return level()}}
  const q=t.closest&&t.closest('[data-q]'),p=t.closest&&t.closest('[data-p]');if(!L||(!q&&!p))return;
- if(q){const i=+q.dataset.q;if(done[i])return msg('Dieser Stecker steckt schon. Nimm einen anderen!');
-  if(sel&&sel.t==='p'){return pick(i,sel.i)}root.querySelectorAll('.kb-sel').forEach(e=>e.classList.remove('kb-sel'));sel={t:'q',i};q.classList.add('kb-sel');msg('Stecker '+(i+1)+' gewählt – in welches Handy führt sein Kabel?')}
- else{const i=+p.dataset.p;if(Object.keys(done).some(x=>L.cab[x].to===i))return msg('Dieses Handy lädt schon. ⚡');
-  if(sel&&sel.t==='q')return pick(sel.i,i);root.querySelectorAll('.kb-sel').forEach(e=>e.classList.remove('kb-sel'));sel={t:'p',i};p.classList.add('kb-sel');msg('Handy gewählt – welcher Stecker gehört dazu?')}});
+ if(q){const i=+q.dataset.q;if(done[i])return;
+  if(sel&&sel.t==='p'){return pick(i,sel.i)}root.querySelectorAll('.kb-sel').forEach(e=>e.classList.remove('kb-sel'));sel={t:'q',i};q.classList.add('kb-sel');msg('')}
+ else{const i=+p.dataset.p;if(Object.keys(done).some(x=>L.cab[x].to===i))return;
+  if(sel&&sel.t==='q')return pick(sel.i,i);root.querySelectorAll('.kb-sel').forEach(e=>e.classList.remove('kb-sel'));sel={t:'p',i};p.classList.add('kb-sel');msg('')}});
 start();
 return{destroy(){dead=true;tm.forEach(clearTimeout)}}}
 
