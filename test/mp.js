@@ -1,12 +1,12 @@
 const {chromium}=require('playwright');
-const URL='file://../index.html';
+const URL='file:///home/user/work/gruene-bande-spielesammlung.html';
 (async()=>{const b=await chromium.launch();const errs=[];
  async function player(name){const c=await b.newContext({viewport:{width:800,height:1000}});await c.addInitScript(u=>{try{localStorage.setItem('gb_mqtt',u)}catch(e){}},process.env.BROKER||'ws://localhost:8883');
   const p=await c.newPage();p.on('pageerror',e=>errs.push(name+': '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push(name+': '+m.text())});return p}
  const res={};
  for(const g of (process.env.G||'uno,skipbo,skyjo').split(',')){
   const A=await player('A-'+g),B=await player('B-'+g);
-  await A.goto(URL+'#');await A.click('#crate',{force:true});await A.click('[data-g="'+g+'"]');
+  await A.goto(URL+'#'+g);
   await A.waitForSelector('#nm',{timeout:15000});await A.fill('#nm','Anna');await A.click('#mk');await A.waitForSelector('.code',{timeout:15000});
   const code=(await A.textContent('.code')).trim();
   await B.goto(URL+'#'+g+'-'+code);await B.waitForSelector('#nm',{timeout:15000});await B.fill('#nm','Ben');await B.fill('#cd',code);await B.click('#jn');
