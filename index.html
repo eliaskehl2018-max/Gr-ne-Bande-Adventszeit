@@ -341,7 +341,10 @@ function take(who=me){if(!live(G)||G.pend||G.drawn||G.order[G.turn]!==who)return
  if(h.length>b&&ok(h[h.length-1],s,h.slice(0,-1))){s.drawn=true;s.log=nm+' zieht eine Karte'}else{adv(s,1);s.log=nm+' zieht und passt'}save(s)}
 function pass(who=me){if(!live(G)||G.pend||G.order[G.turn]!==who)return;const s=clone();ev(s,'pass',who);adv(s,1);s.log=s.names[who]+' passt';save(s)}
 const BR=GB.botRunner({G:()=>G,P:()=>P,me:()=>me,dead:()=>__dead,live,delay:1100,go:id=>botGo(id),
- fallback:id=>{if(G.pend)takePend(id);else if(G.drawn)pass(id);else take(id)}});
+ fallback:id=>{if(G.pend)return takePend(id);const h=G.hands[id]||[],cand=G.drawn?[h.length-1]:h.map((_,j)=>j);
+  const i=cand.find(j=>j>=0&&h[j]&&ok(h[j],G,h.filter((_,x)=>x!==j)));
+  if(i!==undefined){const cnt={};h.forEach(c=>{if(CC[c.c])cnt[c.c]=(cnt[c.c]||0)+1});const col=Object.keys(CC).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0))[0];const s0=G.seq;play(i,col,id);if(G.seq!==s0)return}
+  if(G.drawn)pass(id);else take(id)}});
 const botTick=()=>BR.tick();
 const setAuto=(id,on)=>{if(!G||!G.order||!G.order.includes(id))return;const s=clone();s.auto=s.auto||{};if(on)s.auto[id]=true;else delete s.auto[id];s.log=s.names[id]+(on?' wird von einem Bot vertreten':' spielt wieder selbst');save(s)};
 function botGo(id){if(G.pend){takePend(id);return}
