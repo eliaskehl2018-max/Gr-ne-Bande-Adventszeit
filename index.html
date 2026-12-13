@@ -344,7 +344,7 @@ const $=s=>s==='#app'?root:root.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CC={r:'#e5383b',y:'#d9a900',g:'#2a9d4a',b:'#2b6cd4'},CN={r:'Rot',y:'Gelb',g:'Grün',b:'Blau'};
 const lab=c=>({S:'⊘',R:'⇄',W:'★'}[c.v]||c.v);
-let db=null,code=null,G=null,P=[],unsubs=[],armed=false,pick=null,err='',name='';
+let db=null,code=null,G=null,P=[],unsubs=[],armed=false,pick=null,pdk=null,err='',name='';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 let me=GB.id();name=ls('gb_name')||'';
 const hc=()=>{const m=location.hash.slice(1).toUpperCase().match(/^UNO-([A-Z0-9]{4})/);return m?m[1]:''};
@@ -352,7 +352,8 @@ const rnd=n=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function mkDeck(){const d=[];for(const c of'rygb'){d.push({c,v:'0'});for(let k=0;k<2;k++)for(const v of['1','2','3','4','5','6','7','8','9','S','R','+2'])d.push({c,v})}for(let k=0;k<4;k++){d.push({c:'w',v:'W'});d.push({c:'w',v:'+4'})}return shuffle(d)}
 const tp=s=>s.disc[s.disc.length-1];
-const ok=(c,s,h)=>c.c==='w'?(c.v!=='+4'||!h.some(x=>x.c===s.color)):(c.c===s.color||c.v===tp(s).v);
+const ok=(c,s,h)=>c.c==='w'?true:(c.c===s.color||c.v===tp(s).v);
+const stk=(c,s)=>!!(s.pend&&c&&(c.v==='+4'||(c.v==='+2'&&tp(s).v==='+2')));
 function norm(g){if(!g||!g.order)return g;const A=x=>Array.isArray(x)?x:(x&&typeof x==='object'?Object.values(x):[]),O=x=>x&&typeof x==='object'?x:{};
  g.order=A(g.order);g.names=O(g.names);g.wins=O(g.wins);g.auto=O(g.auto);g.deck=A(g.deck);g.disc=A(g.disc);g.hands=O(g.hands);g.order.forEach(id=>{g.hands[id]=A(g.hands[id])});
  if(g.pend===undefined)g.pend=null;if(g.winner===undefined)g.winner=null;g.drawn=!!g.drawn;g.dir=g.dir===-1?-1:1;g.ev=A(g.ev);return g}
@@ -374,15 +375,16 @@ function start(){if(!G||G.host!==me||(G.phase!=='lobby'&&G.phase!=='over'))retur
  else if(f.v==='+2'){draw(s,ids[0],2);s.turn=1%n0;s.log='Startkarte +2: '+f0+' zieht 2 Karten und setzt aus';ev(s,'draw',ids[0],2);ev(s,'skip',ids[0])}
  save(s)}
 let bt=null,bk='';
-function play(i,col,who=me){if(!live(G)||G.order[G.turn]!==who||G.pend)return;{const h0=G.hands[who],c0=h0&&h0[i];if(!c0||(G.drawn&&i!==h0.length-1)||!ok(c0,G,h0.filter((_,j)=>j!==i)))return;if(c0.c==='w'&&!CC[col])return}
+function play(i,col,who=me){if(!live(G)||G.order[G.turn]!==who)return;{const h0=G.hands[who],c0=h0&&h0[i];if(!c0||(G.pend&&!stk(c0,G))||(G.drawn&&i!==h0.length-1)||(!G.pend&&!ok(c0,G,h0.filter((_,j)=>j!==i))))return;if(c0.c==='w'&&!CC[col])return}
+ const p0=G.pend;
  const s=clone(),h=s.hands[who],c=h.splice(i,1)[0],nm=s.names[who];s.disc.push(c);s.by=who;s.color=c.c==='w'?col:c.c;
  let m=nm+' legt '+lab(c)+(c.c==='w'?' ('+CN[col]+')':'');
  if(who===me){if(h.length===1&&!armed){draw(s,who,2);m+=' – UNO vergessen, +2!';ev(s,'draw',who,2)}armed=false}
  const n=s.order.length,nx=s.order[((s.turn+s.dir)%n+n)%n];
- if(!h.length){s.phase='over';s.winner=who;s.wins[who]=(s.wins[who]||0)+1;m+=' – und gewinnt die Runde!'}
+ if(!h.length){s.pend=null;s.phase='over';s.winner=who;s.wins[who]=(s.wins[who]||0)+1;m+=' – und gewinnt die Runde!'}
  else if(c.v==='S'||(c.v==='R'&&n===2)){ev(s,'skip',nx);if(c.v==='R')ev(s,'rev');adv(s,2)}
  else if(c.v==='R'){s.dir*=-1;ev(s,'rev');adv(s,1)}
- else if(c.v==='+2'||c.v==='+4'){const k=+c.v;s.pend={n:k,from:who};adv(s,1);m+=' → '+s.names[nx]+' muss '+k+' Karten ziehen und setzt aus'+(n===2?' – '+nm+' ist gleich nochmal dran':'')}
+ else if(c.v==='+2'||c.v==='+4'){const k=(p0?p0.n:0)+(+c.v);s.pend={n:k,from:who};adv(s,1);if(p0)m+=' drauf';m+=' → '+s.names[nx]+' muss '+k+' Karten ziehen'+(p0?'':' und setzt aus')+(n===2&&!p0?' – '+nm+' ist gleich nochmal dran':'')}
  else adv(s,1);
  s.log=m;pick=null;save(s)}
 function takePend(who=me){if(!live(G)||!G.pend||G.order[G.turn]!==who)return;const s=clone(),k=s.pend.n,fr=s.names[s.pend.from]||'?';const b0=s.hands[who].length;draw(s,who,k);ev(s,'draw',who,s.hands[who].length-b0);ev(s,'skip',who);s.pend=null;adv(s,1);s.log=s.names[who]+' zieht '+k+' Karten (+'+k+' von '+fr+') und setzt aus → '+s.names[s.order[s.turn]]+' ist dran';save(s)}
@@ -396,7 +398,8 @@ const BR=GB.botRunner({G:()=>G,P:()=>P,me:()=>me,dead:()=>__dead,live,delay:1100
   if(G.drawn)pass(id);else take(id)}});
 const botTick=()=>BR.tick();
 const setAuto=(id,on)=>{if(!G||!G.order||!G.order.includes(id))return;const s=clone();s.auto=s.auto||{};if(on)s.auto[id]=true;else delete s.auto[id];s.log=s.names[id]+(on?' wird von einem Bot vertreten':' spielt wieder selbst');save(s)};
-function botGo(id){if(G.pend){takePend(id);return}
+function botGo(id){if(G.pend){const h=G.hands[id]||[];let i=h.findIndex(c=>c.v==='+2'&&stk(c,G));if(i<0)i=h.findIndex(c=>c.v==='+4');if(i<0)return takePend(id);
+  const k={r:0,y:0,g:0,b:0};h.forEach((x,j)=>{if(j!==i&&x.c!=='w')k[x.c]++});return play(i,h[i].c==='w'?Object.keys(k).sort((a,b)=>k[b]-k[a])[0]:undefined,id)}
  const h=G.hands[id],n=h.length;
  const idx=h.map((c,i)=>i).filter(i=>(!G.drawn||i===n-1)&&ok(h[i],G,h.filter((_,j)=>j!==i)));
  if(idx.length){idx.sort((a,b)=>(h[a].c==='w')-(h[b].c==='w'));const i=idx[0],c=h[i];let col;
@@ -430,7 +433,7 @@ function localDb(){const st=new Map(),dl=[],cl=[],nf=()=>Promise.resolve().then(
 const note=m=>{err=m;render();clearTimeout(nt);nt=setTimeout(()=>{err='';render()},2600)};
 function tally(){let x='';for(let r=0;r<8;r++)for(let g=0;g<6;g++){const X=10+g*52,Y=8+r*27;for(let k=0;k<4;k++)x+=`<line x1="${X+k*9}" y1="${Y}" x2="${X+k*9}" y2="${Y+20}"/>`;x+=`<line x1="${X-4}" y1="${Y+16}" x2="${X+40}" y2="${Y+4}"/>`}
  return `<div class="board"><p>Mattis gewonnene Runden</p><svg viewBox="0 0 330 226" width="100%" stroke="#e8e2c8" stroke-width="2.2" stroke-linecap="round">${x}</svg></div>`}
-const RULES=`<details class="box"><summary>Grundregeln UNO</summary><ul><li>Jeder startet mit 7 Karten. Wer als Erster alle Karten los ist, gewinnt die Runde.</li><li>Du legst eine Karte, die in Farbe, Zahl oder Symbol zur obersten Karte passt.</li><li>Passt nichts, ziehst du eine Karte. Passt sie, darfst du sie sofort legen, sonst passt du.</li><li>⊘ Aussetzen: Der Nächste ist übersprungen. ⇄ Richtungswechsel (zu zweit wie Aussetzen). +2: Der Nächste zieht 2 und setzt aus.</li><li>Zu zweit gilt: Nach +2, +4, Aussetzen und Richtungswechsel bist du gleich nochmal dran.</li><li><b>Joker Farbwechsel</b> (Farbrad): passt immer. Du wählst im Fenster die neue Farbe und es wird in dieser Farbe weitergespielt.</li><li><b>Joker +4</b>: Du wählst die Farbe, der Nächste zieht 4 Karten und setzt aus. Erlaubt nur, wenn du keine Karte der aktuellen Farbe hast.</li><li>Vor deiner vorletzten Karte „UNO!“ drücken, sonst ziehst du 2 Strafkarten.</li><li>Es gibt kein Zeitlimit: Jeder darf in Ruhe überlegen.</li></ul></details>`;
+const RULES=`<details class="box"><summary>Grundregeln UNO</summary><ul><li>Jeder startet mit 7 Karten. Wer als Erster alle Karten los ist, gewinnt die Runde.</li><li>Du legst eine Karte, die in Farbe, Zahl oder Symbol zur obersten Karte passt.</li><li>Passt nichts, ziehst du eine Karte. Passt sie, darfst du sie sofort legen, sonst passt du.</li><li>⊘ Aussetzen: Der Nächste ist übersprungen. ⇄ Richtungswechsel (zu zweit wie Aussetzen). +2: Der Nächste zieht 2 und setzt aus.</li><li><b>Stapeln:</b> Auf eine +2 darfst du eine +2 (oder +4) legen, auf eine +4 eine weitere +4. Die Karten zählen zusammen – wer nicht mehr drauflegen kann, zieht alles und setzt aus.</li><li>Zu zweit gilt: Nach +2, +4, Aussetzen und Richtungswechsel bist du gleich nochmal dran.</li><li><b>Joker Farbwechsel</b> (Farbrad): passt immer. Du wählst im Fenster die neue Farbe und es wird in dieser Farbe weitergespielt.</li><li><b>Joker +4</b>: Du wählst die Farbe, der Nächste zieht 4 Karten und setzt aus. Darf immer gelegt werden, auf jede Farbe.</li><li>Vor deiner vorletzten Karte „UNO!“ drücken, sonst ziehst du 2 Strafkarten.</li><li>Es gibt kein Zeitlimit: Jeder darf in Ruhe überlegen.</li></ul></details>`;
 function render(){if(__dead)return;const a=$('#app');let h=`<h1>Grüne Bande Adventstreffen 3</h1><p class="sub">UNO für die Grüne Bande</p>${offline?'<p class="sub" style="color:#ffd27a">Offline-Modus: Keine Verbindung zum Spieleserver – du spielst nur auf diesem Gerät, am besten mit Bots. Internet prüfen und Seite neu laden.</p>':''}`;
  if(err)h+=`<div class="err">${esc(err)}</div>`;
  if(!db)h+=`<div class="box">Verbindung wird aufgebaut … Falls das nicht klappt, öffne die Seite eingeloggt über claude.ai.</div>`;
@@ -442,7 +445,7 @@ function render(){if(__dead)return;const a=$('#app');let h=`<h1>Grüne Bande Adv
   if(mine){if(s.round!==ar){ar=s.round;an={t:Date.now(),from:0,k:'dealf'};ph=mine.length}else if(mine.length>ph){an={t:Date.now(),from:ph,k:'flip'};ph=mine.length}else ph=mine.length}
   const dkey=s.round+':'+s.disc.length;if(dkey!==pk){lcl=pk&&pk.split(':')[0]==s.round?(s.by===me?'lm':'lof'):'';lt=Date.now();pk=dkey}
   const stuck=my&&!s.drawn&&!s.pend&&!mine.some((c,i)=>ok(c,s,mine.filter((_,j)=>j!==i)));
-  const el=Date.now()-lt,anc=(c,i)=>{const d=(i-an.from)*110-(Date.now()-an.t);return i>=an.from&&d>-900?card(c,i,an.k||'dealf','animation-delay:'+d+'ms'):card(c,i)};
+  const xc=c=>my&&s.pend&&stk(c,s)?' okt':'',el=Date.now()-lt,anc=(c,i)=>{const d=(i-an.from)*110-(Date.now()-an.t);return i>=an.from&&d>-900?card(c,i,(an.k||'dealf')+xc(c),'animation-delay:'+d+'ms'):card(c,i,xc(c).trim())};
   evTrack(s);const rel=Date.now()-revT,rv=rel<EVD,arr=`<span class="arr${rv?' spin':''}" ${rv?`style="animation-delay:-${rel}ms"`:''}>${s.dir===1?'→':'←'}</span>`;
   if(rv)h+=`<div class="revt" style="animation-delay:-${rel}ms">⇄ Richtungswechsel!</div>`;
   h+=`<div class="row" style="justify-content:center">${s.order.map(i=>{const e=evChip(i);return `<span class="pl ${i===s.order[s.turn]&&s.phase==='play'?'t':''}${e.c}" style="${e.s||''}">${e.b}${esc(s.names[i])}${i===me?' (du)':''}${isB(i)?' 🤖':''} · ${s.hands[i].length} <i class="mb bk"></i>${s.wins[i]?' · 🏆'+s.wins[i]:''}</span>`}).join(arr)}</div>
@@ -450,7 +453,8 @@ function render(){if(__dead)return;const a=$('#app');let h=`<h1>Grüne Bande Adv
   <p style="text-align:center;margin:6px 0"><small>${esc(s.log)}</small></p>${stuck?'<p style="text-align:center;color:var(--gold);margin:4px 0"><b>Keine passende Karte – zieh eine vom Stapel!</b></p>':''}`;
   if(s.pend&&s.phase==='play'){const vi=s.order[s.turn],fr=esc(s.names[s.pend.from]||'?'),k=s.pend.n;
    h+=`<p style="text-align:center;color:#ff9a9a;margin:6px 0"><b>${esc(s.names[vi])} bekommt +${k} von ${fr}</b></p>`;
-   if(vi===me&&!isB(me))h+=`<div class="ov"><div class="dlg"><svg viewBox="0 0 100 120" width="96" style="display:block;margin:0 auto 8px"><path d="M50 4L94 20V58C94 88 72 108 50 116C28 108 6 88 6 58V20Z" fill="#7b1e1e" stroke="#d4af37" stroke-width="5"/><text x="50" y="78" text-anchor="middle" font-size="42" font-weight="800" fill="#fff" font-family="system-ui">+${k}</text></svg><b style="font-size:19px;color:var(--gold)">${fr} schickt dir +${k}!</b><p style="margin:8px 0 14px">Du musst ${k} Karten ziehen und setzt danach aus.</p><button class="btn" id="pd">${k} Karten ziehen</button></div></div>`}
+   const canSt=vi===me&&mine.some(c=>stk(c,s));if(vi===me&&!isB(me)&&pdk===s.seq&&canSt)h+=`<div class="row" style="justify-content:center;margin:6px 0"><button class="btn" id="pd">${k} Karten ziehen</button></div><p style="text-align:center;margin:4px 0"><b style="color:var(--gold)">…oder tippe eine leuchtende Karte zum Drauflegen</b></p>`;
+   else if(vi===me&&!isB(me))h+=`<div class="ov"><div class="dlg"><svg viewBox="0 0 100 120" width="96" style="display:block;margin:0 auto 8px"><path d="M50 4L94 20V58C94 88 72 108 50 116C28 108 6 88 6 58V20Z" fill="#7b1e1e" stroke="#d4af37" stroke-width="5"/><text x="50" y="78" text-anchor="middle" font-size="42" font-weight="800" fill="#fff" font-family="system-ui">+${k}</text></svg><b style="font-size:19px;color:var(--gold)">${fr} schickt dir +${k}!</b><p style="margin:8px 0 14px">Du musst ${k} Karten ziehen und setzt danach aus${canSt?' – oder du legst selbst eine '+(tp(s).v==='+2'?'+2 oder +4':'+4')+' drauf!':'.'}</p><button class="btn" id="pd">${k} Karten ziehen</button>${canSt?' <button class="btn s" id="pst">Karte drauflegen</button>':''}</div></div>`}
   GB.winFx(s,me);if(s.phase==='over')h+=`<div class="box" style="text-align:center"><h2 style="color:var(--gold);margin:0">🏆 ${esc(s.names[s.winner])} gewinnt!</h2><p style="margin:8px 0 4px"><small>Nächste Runde mit:</small></p><div class="row" style="justify-content:center">${GB.plist(P,s.host,me)}</div>${s.host===me?`<p><button class="btn" id="go" ${P.length<2?'disabled':''}>Neue Runde</button> <button class="btn s" id="bot" ${P.length>=8?'disabled':''}>🤖 Bot dazu</button></p>`:'<p>Der Gastgeber startet die nächste Runde.</p>'}</div>`;
   else if(mine)h+=`<p style="text-align:center;margin:6px 0"><b style="color:var(--gold)">${my?'Du bist dran!':esc(s.names[s.order[s.turn]])+' ist dran …'}</b></p>`;
   if(mine){h+=`<div id="hand" class="row" style="justify-content:center">${mine.map((c,i)=>anc(c,i)).join('')}</div>`;
@@ -472,11 +476,13 @@ __add('click',e=>{const t=e.target,hi=t.closest&&t.closest('#hand [data-i]');
  else if(t.id==='uno'){armed=!armed;render()}
  else if(t.id==='ps'){if(myTurn()&&G.drawn)pass()}
  else if(t.id==='pd'){if(myTurn())takePend()}
+ else if(t.id==='pst'){pdk=G&&G.seq;render()}
  else if(t.closest('#dk')&&myTurn()&&!G.drawn&&!G.pend){const h=G.hands[me];if(h.some((c,i)=>ok(c,G,h.filter((_,j)=>j!==i))))note('Du hast eine passende Karte – die musst du legen.');else take()}
  else if(t.id==='cx'||t.classList.contains('ov')){pick=null;render()}
  else if(t.dataset.c&&pick!==null){const p0=pick;pick=null;if(myTurn())play(p0,t.dataset.c);else render()}
+ else if(hi&&myTurn()&&G.pend){const i=+hi.dataset.i,c=G.hands[me][i];if(!c)return;if(!stk(c,G))return note(tp(G).v==='+2'?'Jetzt geht nur eine +2 oder +4 – oder du ziehst die Karten.':'Jetzt geht nur eine +4 – oder du ziehst die Karten.');if(c.c==='w'){pick=i;render()}else play(i)}
  else if(hi&&myTurn()&&!G.pend){const i=+hi.dataset.i,h=G.hands[me],c=h[i];if(!c)return;
-  if(G.drawn&&i!==h.length-1)return note('Du darfst nur die gezogene Karte legen oder passen.');if(!ok(c,G,h.filter((_,j)=>j!==i)))return note(c.v==='+4'?'Die +4 geht nur, wenn du keine Karte in der aktuellen Farbe hast.':'Die Karte passt nicht: Farbe, Zahl oder Symbol muss stimmen.');
+  if(G.drawn&&i!==h.length-1)return note('Du darfst nur die gezogene Karte legen oder passen.');if(!ok(c,G,h.filter((_,j)=>j!==i)))return note('Die Karte passt nicht: Farbe, Zahl oder Symbol muss stimmen.');
   if(c.c==='w'){pick=i;render()}else play(i)}});
 render();
 (async()=>{try{db=await getDb()}catch(e){db=null}
