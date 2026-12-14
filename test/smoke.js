@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];
  for(const g of ['uno','skipbo','skyjo']){const p=await b.newPage({viewport:{width:900,height:1000}});p.on('pageerror',e=>errs.push(g+': '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push(g+': '+m.text())});
   await p.goto('file:///home/user/work/gruene-bande-spielesammlung.html');
-  await p.waitForSelector('#boot',{state:'detached',timeout:15000});await p.click('.sc-door');await p.waitForSelector('body.m-hall');await p.waitForTimeout(900);await p.click('[data-d="0"]');await p.waitForSelector('body.m-menu');await p.waitForTimeout(900);
+  await p.waitForSelector('#boot',{state:'detached',timeout:40000});await p.click('.sc-door');await p.waitForSelector('body.m-hall');await p.waitForTimeout(900);await p.click('[data-d="0"]');await p.waitForSelector('body.m-menu');await p.waitForTimeout(900);
   await p.click('#crate',{force:true});await p.waitForSelector('[data-g="'+g+'"]');await p.click('[data-g="'+g+'"]');
   await p.waitForSelector('#nm',{timeout:30000});await p.fill('#nm','Tester');await p.click('#mk');await p.waitForSelector('.code');
   for(let i=0;i<3;i++){await p.click('#bot');await p.waitForTimeout(150)}

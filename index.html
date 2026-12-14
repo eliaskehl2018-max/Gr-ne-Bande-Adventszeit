@@ -271,6 +271,21 @@ body.m-skyjo #app{padding-bottom:76px}
 .sk-rank li{display:flex;align-items:center;gap:10px;padding:7px 10px;margin:4px 0;border-radius:10px;background:#ffffff10}
 .sk-rank li.w{background:#d4af3733;border:1px solid #ffd96b88}
 .sk-rank span{width:28px;text-align:center;font-size:20px}.sk-rank b{flex:1}.sk-rank em{font-style:normal;opacity:.9}
+
+#boot.storm .bt-card{filter:saturate(.6) brightness(.8)}
+.er-box{position:fixed;inset:0;pointer-events:none}
+.er-win{position:absolute;width:240px;background:#f0f0f0;color:#111;border:1px solid #7a7a7a;border-radius:6px;box-shadow:0 8px 24px #000a;font:13px system-ui,sans-serif;animation:erin .18s ease-out}
+.er-t{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:linear-gradient(#e4e4e4,#d2d2d2);border-bottom:1px solid #aaa;border-radius:6px 6px 0 0;font-weight:600}
+.er-t i{font-style:normal;background:#d9363e;color:#fff;border-radius:3px;padding:0 6px;font-size:11px}
+.er-b{display:flex;gap:10px;align-items:center;padding:12px 12px 6px}
+.er-b>b{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:50%;background:#d9363e;color:#fff;font-size:16px}
+.er-b span{font-weight:700;font-size:15px}.er-b small{display:block;font-weight:400;font-size:11px;color:#666}
+.er-f{text-align:right;padding:4px 10px 10px}.er-f u{text-decoration:none;display:inline-block;border:1px solid #888;border-radius:4px;padding:2px 16px;background:#fff}
+@keyframes erin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.er-msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:min(420px,90vw);background:#111;color:#fff;border:2px solid #d9363e;border-radius:12px;padding:20px 22px;text-align:center;font:600 17px/1.45 system-ui,sans-serif;box-shadow:0 0 0 100vmax #0009,0 10px 40px #000;animation:erin .35s ease-out}
+.er-msg b{display:block;margin-top:8px;font-size:21px;color:#ff6b6b}
+#boot.shk{animation:shk .45s}
+@keyframes shk{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
 </style></head>
 <body class="m-out"><div id="hub"><button class="btn s" id="back">← Kiste</button></div><div id="tl">Mattis gewonnene Runden</div>
 <div id="menu">
@@ -434,7 +449,7 @@ const note=m=>{err=m;render();clearTimeout(nt);nt=setTimeout(()=>{err='';render(
 function tally(){let x='';for(let r=0;r<8;r++)for(let g=0;g<6;g++){const X=10+g*52,Y=8+r*27;for(let k=0;k<4;k++)x+=`<line x1="${X+k*9}" y1="${Y}" x2="${X+k*9}" y2="${Y+20}"/>`;x+=`<line x1="${X-4}" y1="${Y+16}" x2="${X+40}" y2="${Y+4}"/>`}
  return `<div class="board"><p>Mattis gewonnene Runden</p><svg viewBox="0 0 330 226" width="100%" stroke="#e8e2c8" stroke-width="2.2" stroke-linecap="round">${x}</svg></div>`}
 const RULES=`<details class="box"><summary>Grundregeln UNO</summary><ul><li>Jeder startet mit 7 Karten. Wer als Erster alle Karten los ist, gewinnt die Runde.</li><li>Du legst eine Karte, die in Farbe, Zahl oder Symbol zur obersten Karte passt.</li><li>Passt nichts, ziehst du eine Karte. Passt sie, darfst du sie sofort legen, sonst passt du.</li><li>⊘ Aussetzen: Der Nächste ist übersprungen. ⇄ Richtungswechsel (zu zweit wie Aussetzen). +2: Der Nächste zieht 2 und setzt aus.</li><li><b>Stapeln:</b> Auf eine +2 darfst du eine +2 legen, auf eine +4 eine +4 (nicht gemischt). Du wirst gefragt, ob du drauflegen willst. Die Karten zählen zusammen – wer nicht mehr drauflegt, zieht alles und setzt aus.</li><li>Zu zweit gilt: Nach +2, +4, Aussetzen und Richtungswechsel bist du gleich nochmal dran.</li><li><b>Joker Farbwechsel</b> (Farbrad): passt immer. Du wählst im Fenster die neue Farbe und es wird in dieser Farbe weitergespielt.</li><li><b>Joker +4</b>: Du wählst die Farbe, der Nächste zieht 4 Karten und setzt aus. Darf immer gelegt werden, auf jede Farbe.</li><li>Vor deiner vorletzten Karte „UNO!“ drücken, sonst ziehst du 2 Strafkarten.</li><li>Es gibt kein Zeitlimit: Jeder darf in Ruhe überlegen.</li></ul></details>`;
-function render(){if(__dead)return;const a=$('#app');let h=`<h1>UNO</h1>${offline?'<p class="sub" style="color:#ffd27a">Offline-Modus: Keine Verbindung zum Spieleserver – du spielst nur auf diesem Gerät, am besten mit Bots. Internet prüfen und Seite neu laden.</p>':''}`;
+function render(){if(__dead)return;const a=$('#app');let h=`<h1>Grüne Bande UNO</h1>${offline?'<p class="sub" style="color:#ffd27a">Offline-Modus: Keine Verbindung zum Spieleserver – du spielst nur auf diesem Gerät, am besten mit Bots. Internet prüfen und Seite neu laden.</p>':''}`;
  if(err)h+=`<div class="err">${esc(err)}</div>`;
  if(!db)h+=`<div class="box">Verbindung wird aufgebaut … Falls das nicht klappt, öffne die Seite eingeloggt über claude.ai.</div>`;
  else if(!code)h+=`<div class="box"><label>Dein Anzeigename</label><input id="nm" maxlength="16" value="${esc(name)}" placeholder="z. B. Mattis"><div class="row"><button class="btn" id="mk">Neue Lobby erstellen</button></div><hr style="border-color:#ffffff22;margin:14px 0"><label>Lobby-Code</label><input id="cd" maxlength="4" value="${esc(hc())}" placeholder="ABCD" style="text-transform:uppercase"><button class="btn s" id="jn">Beitreten</button></div>`;
@@ -616,7 +631,7 @@ function pblock(id,isMe,sc){const s=G,t=s.order[s.turn]===id&&s.phase==='play',z
  h+='<span style="width:6px"></span>';
  for(let j=0;j<4;j++){const p=s.disc[id][j];h+=`<div class="stk${isSel('d',j)}" ${isMe?`data-a="d" data-i="${j}"`:''}>${p.length?p.map((c,x)=>sk(c,z,'',0,x===p.length-1?'d:'+id+':'+j:'')).join(''):ph(z)}</div>`}
  h+=`</div><div class="row" style="gap:6px;margin-top:8px">`+s.hand[id].map((c,i)=>isMe||show?sk(c,z+isSel('h',i),isMe?`data-a="h" data-i="${i}"`:'',0,'h:'+id+':'+i):bkc(z,'h:'+id+':'+i)).join('')+(s.hand[id].length?'':'<small>keine Handkarten</small>')+`</div></div>`;return h}
-function render(){if(__dead)return;const a=$('#app');let h=`<h1>Skip-Bo</h1>${offline?'<p class="sub" style="color:#ffd27a">Offline-Modus: Keine Verbindung zum Spieleserver – du spielst nur auf diesem Gerät, am besten mit Bots. Internet prüfen und Seite neu laden.</p>':''}`;
+function render(){if(__dead)return;const a=$('#app');let h=`<h1>Grüne Bande Skip-Bo</h1>${offline?'<p class="sub" style="color:#ffd27a">Offline-Modus: Keine Verbindung zum Spieleserver – du spielst nur auf diesem Gerät, am besten mit Bots. Internet prüfen und Seite neu laden.</p>':''}`;
  if(err)h+=`<div class="err">${esc(err)}</div>`;
  if(!db)h+=`<div class="box">Verbindung wird aufgebaut …</div>`;
  else if(!code)h+=`<div class="box"><label>Dein Anzeigename</label><input id="nm" maxlength="16" value="${esc(name)}" placeholder="z. B. Rasul"><div class="row"><button class="btn" id="mk">Neue Lobby erstellen</button></div><hr style="border-color:#ffffff22;margin:14px 0"><label>Lobby-Code</label><input id="cd" maxlength="4" value="${esc(hc())}" placeholder="ABCD" style="text-transform:uppercase"><button class="btn s" id="jn">Beitreten</button></div>`;
@@ -781,7 +796,7 @@ const gsum=(g,id)=>g.rs?(g.tot[id]||0):(g.tot[id]||0)+rsum(g,id);
 const rank=g=>{const L=g.order.slice().sort((a,b)=>gsum(g,a)-gsum(g,b));let pl=0,pv=null;return `<p style="margin:0 0 8px"><b>Wer die wenigsten Punkte hat, gewinnt.</b></p><ol class="sk-rank">${L.map((id,i)=>{const v=gsum(g,id);if(v!==pv){pl=i+1;pv=v}return `<li class="${pl===1?'w':''}"><span>${pl===1?'🥇':pl===2?'🥈':pl===3?'🥉':pl+'.'}</span><b>${esc(g.names[id])}${id===me?' (du)':''}</b><em>${v} Punkte</em></li>`}).join('')}</ol>`};
 const ssel=g=>{const cur=Math.min(12,Math.max(1,g.sf||2));return `<p style="margin:12px 0 4px"><b>Karten zu Beginn aufdecken:</b> ${cur} <small>(Standard 2)</small></p>`+(g.host===me?`<div class="row" style="gap:5px">${Array.from({length:12},(_,i)=>`<button class="btn ${i+1===cur?'':'s'}" data-sf="${i+1}" style="padding:6px 0;width:38px">${i+1}</button>`).join('')}</div>`:'')};
 const nsc=g=>`<table style="width:100%;font-size:14px;border-collapse:collapse"><tr style="opacity:.7"><td></td><td style="text-align:right">Runde</td><td style="text-align:right">Gesamt</td></tr>${g.order.map(id=>`<tr><td>${esc(g.names[id])}${id===me?' (du)':''}</td><td style="text-align:right">${rsum(g,id)}</td><td style="text-align:right"><b>${gsum(g,id)}</b></td></tr>`).join('')}</table>`;
-function render(){if(__dead)return;const a=$('#app');let h=`<h1>Skyjo</h1>${offline?'<p class="sub" style="color:#ffd27a">Offline-Modus: Keine Verbindung zum Spieleserver – du spielst nur auf diesem Gerät, am besten mit Bots. Internet prüfen und Seite neu laden.</p>':''}`;
+function render(){if(__dead)return;const a=$('#app');let h=`<h1>Grüne Bande Skyjo</h1>${offline?'<p class="sub" style="color:#ffd27a">Offline-Modus: Keine Verbindung zum Spieleserver – du spielst nur auf diesem Gerät, am besten mit Bots. Internet prüfen und Seite neu laden.</p>':''}`;
  if(err)h+=`<div class="err">${esc(err)}</div>`;
  if(!db)h+=`<div class="box">Verbindung wird aufgebaut …</div>`;
  else if(!code)h+=`<div class="box"><label>Dein Anzeigename</label><input id="nm" maxlength="16" value="${esc(name)}" placeholder="z. B. Elias"><div class="row"><button class="btn" id="mk">Neue Lobby erstellen</button></div><hr style="border-color:#ffffff22;margin:14px 0"><label>Lobby-Code</label><input id="cd" maxlength="4" value="${esc(hc())}" placeholder="ABCD" style="text-transform:uppercase"><button class="btn s" id="jn">Beitreten</button></div>`;
@@ -1041,7 +1056,7 @@ function playOuttake(src){if(document.querySelector('.ot-ov'))return;
  play()}
 /* Ladekreis vor dem Haus */
 function bootLoader(done){const b=document.createElement('div');b.id='boot';
- b.innerHTML=`<div class="bt-card"><div class="bt-hd"><span>⬇</span> Download</div><div class="bt-row"><svg viewBox="0 0 120 120" class="bt-ring"><circle cx="60" cy="60" r="50" class="bt-bg"/><circle cx="60" cy="60" r="50" class="bt-fg"/></svg><b class="bt-pc">0%</b></div><div class="bt-fn">gruene_bande_setup.exe</div><div class="bt-mb">0,0 MB von 48,6 MB</div><p class="bt-tx">Wird heruntergeladen …</p><div class="bt-j1">(Spaß)</div><div class="bt-j2">… oder doch nicht? 😏</div></div>`;
+ b.innerHTML=`<div class="bt-card"><div class="bt-hd"><span>⬇</span> Download</div><div class="bt-row"><svg viewBox="0 0 120 120" class="bt-ring"><circle cx="60" cy="60" r="50" class="bt-bg"/><circle cx="60" cy="60" r="50" class="bt-fg"/></svg><b class="bt-pc">0%</b></div><div class="bt-fn">gruene_bande_setup.exe</div><div class="bt-mb">0,0 MB von 48,6 MB</div><p class="bt-tx">Wird heruntergeladen …</p><div class="bt-j1">(Spaß)</div><div class="bt-j2">… oder doch nicht?</div></div>`;
  document.body.appendChild(b);const fg=b.querySelector('.bt-fg'),pc=b.querySelector('.bt-pc'),tx=b.querySelector('.bt-tx'),mb=b.querySelector('.bt-mb'),L=2*Math.PI*50;
  fg.style.strokeDasharray=L;fg.style.strokeDashoffset=L;
  [SC_OUT,SC_HALL].forEach(u=>{const i=new Image();i.src=u});
@@ -1050,8 +1065,21 @@ function bootLoader(done){const b=document.createElement('div');b.id='boot';
   if(v<100)return setTimeout(step,45);
   b.classList.add('ok');pc.textContent='✓';tx.textContent='Trojaner fertig heruntergeladen.';
   setTimeout(()=>b.classList.add('j1'),1300);setTimeout(()=>b.classList.add('j2'),2300);
-  setTimeout(()=>{b.classList.add('out');done();setTimeout(()=>b.remove(),700)},3900)};
+  setTimeout(()=>errStorm(b,done),3700)};
  setTimeout(step,300)}
+
+/* Spaß: viele Fehlerfenster, dann der Hinweis – alles nur Show, es passiert nichts */
+function errStorm(b,done){const M=['Error','Error','Fehler','Error','Systemfehler','Error','Datei beschädigt','Error','Unbekannter Fehler','Error','Speicher voll','Error'];
+ const box=document.createElement('div');box.className='er-box';b.appendChild(box);const N=28;let k=0,fin=false;
+ const add=()=>{if(fin)return;const w=document.createElement('div');w.className='er-win';const W=innerWidth,H=innerHeight;
+  w.style.left=Math.round(Math.random()*Math.max(10,W-250)+(k%5)*6)+'px';w.style.top=Math.round(Math.random()*Math.max(10,H-130))+'px';
+  w.innerHTML=`<div class="er-t"><span>${M[k%M.length]}</span><i>✕</i></div><div class="er-b"><b>✕</b><span>${M[k%M.length]==='Error'?'Error':M[k%M.length]+'!'}<small>Code 0x${(0x1000+Math.floor(Math.random()*0xEFFF)).toString(16).toUpperCase()}</small></span></div><div class="er-f"><u>OK</u></div>`;
+  box.appendChild(w);if(++k<N)setTimeout(add,Math.max(35,110-k*3));else setTimeout(msg,700)};
+ const msg=()=>{if(fin)return;b.classList.add('shk');setTimeout(()=>b.classList.remove('shk'),500);
+  const m=document.createElement('div');m.className='er-msg';m.innerHTML='Spätestens wenn dein Computer oder Handy komische Sachen macht, weißt du:<br><b>Es war diese Webseite.</b>';b.appendChild(m);
+  b.addEventListener('click',end);setTimeout(end,4200)};
+ const end=()=>{if(fin)return;fin=true;b.classList.add('out');done();setTimeout(()=>b.remove(),700)};
+ b.classList.add('storm');setTimeout(add,200)}
 function openPicker(){if(pickEl)return;const st=$m('#stage'),cr=$m('#crate').getBoundingClientRect();st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');setTimeout(()=>st.classList.remove('shake'),700);
  const ov=document.createElement('div');ov.className='pickov';pickEl=ov;
  ov.innerHTML=`<b class="pt">Was spielen wir?</b><div class="gcards">${Object.keys(GAMES).filter(k=>!GAMES[k].hide).map(k=>`<div class="gc" data-g="${k}" style="background:linear-gradient(160deg,${GAMES[k].c},#0b1f14)"><div class="gi">${GAMES[k].i}</div><b>${GAMES[k].n}</b><small>${GAMES[k].d}</small><small>${GAMES[k].t} Spieler</small></div>`).join('')}</div><button class="btn s" data-x="1">Zurück zur Kiste</button>`;

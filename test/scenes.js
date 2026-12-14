@@ -6,7 +6,7 @@ const {chromium,devices}=require('playwright');
  const URL='file:///home/user/work/gruene-bande-spielesammlung.html';
  await p.goto(URL);await p.waitForTimeout(1200);await shot('0-laden');
  await p.waitForSelector('#boot.ok',{timeout:15000});await p.waitForTimeout(300);console.log('Lade-Text:',await p.textContent('.bt-tx'));await shot('0-fertig');
- await p.waitForSelector('#boot',{state:'detached',timeout:5000});
+ await p.waitForSelector('#boot',{state:'detached',timeout:20000});
  console.log('Start:',await cls(),'hub sichtbar:',await p.isVisible('#hub'),'Hinweise unten:',await p.$$eval('#scn p,#hint',a=>a.length));await shot('1-haus');
  await p.click('.sc-door');await p.waitForTimeout(800);await shot('2-tuer-auf');
  await p.waitForSelector('body.m-hall');await p.waitForTimeout(1000);console.log('Nach Haustür:',await cls(),'Back:',await p.textContent('#back'));await shot('3-flur');
