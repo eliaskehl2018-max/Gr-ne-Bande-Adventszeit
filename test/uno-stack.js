@@ -12,7 +12,7 @@ const {chromium,devices}=require('playwright');
   if(await p.$('#go')&&!(await p.$('#hand'))){}
   const t=await p.textContent('#app');
   if(t.includes('gewinnt!')&&await p.$('#go')){games++;await C('#go');await p.waitForTimeout(500);continue}
-  if(await p.$('#pst')){await C('#pst');await p.waitForTimeout(200);const ok=await p.$$('#hand .card.okt');if(ok.length){const i=await ok[0].getAttribute('data-i');await C('#hand .card[data-i="'+i+'"]');await p.waitForTimeout(150);await C('.cols button');}}
+  if(await p.$('[data-st]')){if(!globalThis.SHOT){globalThis.SHOT=1;await p.screenshot({path:'/home/user/work/test/uno-frage.png'})}await C('[data-st]')}
   else if(await p.$('#pd'))await C('#pd');
   else if(t.includes('Du bist dran')){const n=(await p.$$('#hand .card')).length;let done=false;for(let i=0;i<n&&!done;i++){await C('#hand .card',i);await p.waitForTimeout(100);if(await C('.cols button'))done=true;else if(!(await p.textContent('#app')).includes('Du bist dran'))done=true}
    if(!done){if(!(await C('#ps')))await C('#dk')}}
