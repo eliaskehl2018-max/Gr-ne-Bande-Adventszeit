@@ -398,7 +398,7 @@ body.b3on::before{display:none}
 body.m-duell::before{background:radial-gradient(ellipse at top,#1b2129,#050607 70%)!important}
 .du-vig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(120,0,0,.75) 100%);transition:opacity .3s}
 .du-ch.lock,.du-ch.lock::before,.du-ch.lock::after{background:#ff3b30}
-.du-pick{background:#0b0e11e8!important;border-color:#6b6a5e!important;pointer-events:none}.du-pick.b3p{pointer-events:auto}.du-pick h3{color:#d8d2bd!important;letter-spacing:.12em;text-transform:uppercase;font-size:20px!important;margin-bottom:12px!important}
+.du-pick{background:#0b0e11e8!important;border-color:#6b6a5e!important;pointer-events:auto}.du-pk{cursor:pointer;touch-action:manipulation}.du-pk *{pointer-events:none}.du-tbar i{animation:none!important;transition:width .15s linear}.du-pick h3{color:#d8d2bd!important;letter-spacing:.12em;text-transform:uppercase;font-size:20px!important;margin-bottom:12px!important}
 .du-pk.off{background:#7a1f1f!important}.du-pk{background:#3a3f2c;color:#eee}
 .du-tbar i{background:linear-gradient(90deg,#b8a77a,#7a1f1f)!important}
 #du-ctl.el .du-joy,#du-ctl.el .du-heal,#du-ctl.nofire .du-fire{display:none}
@@ -1582,6 +1582,9 @@ function aiStep(e,dt,now,isBot){const o=opp(e),ai=e.ai;if(!o)return{mx:0,mz:0};c
 const keys={};let mouseDown=false,joy={x:0,z:0},touchFire=false,isTouch=!!(window.matchMedia&&matchMedia('(hover: none)').matches),lookD=0,lookP=0,lastLook=0,pitch=0;
 __add('keydown',e=>{if(!match||e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys[k]=true;if(k.startsWith('arrow')||k===' ')e.preventDefault();if(k==='e')tryOpen();if(k==='q'||k==='h')tryHeal();const en=match.ents[me];if(en&&started()&&G.auto[me]&&!en.dead&&!e.repeat){if(k==='f'&&en.ai.st!=='attack')aiSet(en,'attack');else if(k==='c'&&en.ai.st==='hidden')aiSet(en,'crate')}});
 __add('keyup',e=>{keys[e.key.toLowerCase()]=false});
+__add('pointerdown',e=>{const en=match&&match.ents[me];if(!en||!elias()||en.dead||!started()||en.ai.st!=='hidden')return;const tg=e.target,pk=tg.closest&&tg.closest('.du-pk');if(!pk&&tg.closest&&tg.closest('button,a,input,#du-ctl'))return;
+ const cr=MAP.crates.some((c,i)=>!opened(i));let act=e.button===2?'crate':pk&&pk.id==='du-crate'?'crate':'attack';if(act==='crate'&&!cr)return;e.preventDefault();aiSet(en,act);render()});
+__add('contextmenu',e=>{if(match&&G&&G.phase==='play'&&document.body.classList.contains('b3on'))e.preventDefault()});
 function tryOpen(){const e=match&&match.ents[me];if(!e||e.dead||!started())return;const ci=nearCrate(e);if(ci>=0)openCrate(e,ci);else if(e.ai&&G.auto[me])note('Keine Kiste in der Nähe.')}
 function tryHeal(){const e=match&&match.ents[me];if(!e||!started())return;if(!heal(e,performance.now()))note(e.heals<1?'Keine Heilung dabei – suche eine Kiste!':e.hp>=HP?'Du hast volle Leben.':'Kurz warten …')}
 const started=()=>match&&performance.now()>=match.startAt&&G&&G.phase==='play';
@@ -1713,7 +1716,7 @@ function DU3D(T){const host=document.createElement('div');host.id='du3';document
  function resize(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?80:70;cam.updateProjectionMatrix()}resize();addEventListener('resize',resize);
  const cv=renderer.domElement;cv.addEventListener('contextmenu',e=>e.preventDefault());const locked=()=>document.pointerLockElement===cv;let drag=false;
  const mm=e=>{if(e.pointerType==='touch')return;if(locked()||drag){lookD+=(e.movementX||0)*.0026;lookP+=(e.movementY||0)*.0022;if(e.movementX)lastLook=performance.now()}};document.addEventListener('pointermove',mm);
- cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){isTouch=true;return}const en=match&&match.ents[me],el=elias()&&en&&!en.dead&&started();if(el&&en.ai.st==='hidden'){if(e.button===0)aiSet(en,'attack');else if(e.button===2&&MAP.crates.some((c,i)=>!opened(i)))aiSet(en,'crate');render();return}if(e.button===2){tryHeal();return}if(e.button!==0)return;drag=!el;if(!el&&!locked()&&cv.requestPointerLock&&match&&match.ents[me]&&G.phase==='play'){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(x){}}mouseDown=true});
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){isTouch=true;return}const en=match&&match.ents[me],el=elias()&&en&&!en.dead&&started();if(el&&en.ai.st==='hidden')return;if(e.button===2){tryHeal();return}if(e.button!==0)return;drag=!el;if(!el&&!locked()&&cv.requestPointerLock&&match&&match.ents[me]&&G.phase==='play'){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(x){}}mouseDown=true});
  function pu(e){if(e.button===0){mouseDown=false;drag=false}}addEventListener('pointerup',pu);
  let tl=null;cv.addEventListener('touchstart',e=>{isTouch=true;const t=e.changedTouches[0];tl={id:t.identifier,x:t.clientX,y:t.clientY}},{passive:true});
  cv.addEventListener('touchmove',e=>{if(!tl)return;for(const t of e.changedTouches)if(t.identifier===tl.id){lookD+=(t.clientX-tl.x)*.006;lookP+=(t.clientY-tl.y)*.005;tl.x=t.clientX;tl.y=t.clientY;lastLook=performance.now()}e.preventDefault()},{passive:false});
@@ -1765,7 +1768,7 @@ function hudHtml(){const s=G,e=match&&match.ents[me],o=e?opp(e):null,inG=!!e,now
  if(s.phase==='play'&&cd>0)h+=`<div class="du-cd">${cd}</div>`;else if(s.phase==='play'&&cd>-1&&match)h+=`<div class="du-cd go">Los</div>`;
  if(inG&&s.phase==='play'&&el){if(!e.dead&&started()){const st=e.ai.st;
    if(st==='hidden'){const t=Math.min(30,(now-(e.ai.hidAt||now))/1000),left=Math.max(0,Math.ceil(30-t)),cr=MAP.crates.some((c,i)=>!opened(i));
-    h+=`<div class="du-pick${isTouch?' b3p':''}" style="animation-delay:-${t.toFixed(1)}s"><h3>Versteck</h3><div class="du-pk-row"><button class="btn du-pk off" id="du-off">Offensive<small>${isTouch?'Tippen':'Linksklick'}</small></button>${cr?`<button class="btn du-pk" id="du-crate">Neue Kiste<small>${isTouch?'Tippen':'Rechtsklick'}</small></button>`:''}</div><div class="du-tbar"><i style="animation-delay:-${t.toFixed(1)}s"></i></div><small>Offensive in ${left} s</small></div>`;
+    h+=`<div class="du-pick b3p" data-h="${(e.ai.hidAt||0)|0}"><h3>Versteck</h3><div class="du-pk-row"><button class="btn du-pk off" id="du-off">Offensive<small>${isTouch?'Tippen':'Linksklick'}</small></button>${cr?`<button class="btn du-pk" id="du-crate">Neue Kiste<small>${isTouch?'Tippen':'Rechtsklick'}</small></button>`:''}</div><div class="du-tbar"><i></i></div><small class="du-cnt"></small></div>`;
     try{if(document.pointerLockElement)document.exitPointerLock()}catch(x){}}
    else if(st==='hide'||st==='crate')h+=`<div class="du-btns b3p"><button class="btn du-b" id="du-off">Offensive</button></div>`}}
  else if(inG&&s.phase==='play'){const W2=DU_WT[e.w.t],rr=DU_RAR[e.w.r],nc=nearCrate(e);
@@ -1779,7 +1782,7 @@ function hudHtml(){const s=G,e=match&&match.ents[me],o=e?opp(e):null,inG=!!e,now
  if(s.phase==='over'){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}const w=s.winner;h+=`<div class="box b3p b3-over"><h2 style="color:var(--gold);margin:0 0 8px">${w?(w===me?'Du hast gewonnen':esc(s.names[w])+' gewinnt'):'Unentschieden'}</h2><p>Stand: ${sc}</p>${s.host===me?`<p><button class="btn" id="du-rev">Revanche</button> <button class="btn s" id="du-lob">Zur Lobby</button></p>`:'<p>Der Gastgeber startet die Revanche.</p>'}</div>`}
  return h}
 function render(){if(__dead)return;const a=$('#app');
- if(G&&code&&(G.phase==='play'||G.phase==='over')&&match&&A){a.className='br-hud';document.body.classList.add('b3on');GB.winFx(G,me);const h=hudHtml();if(h!==lastHud){lastHud=h;a.innerHTML=h}
+ if(G&&code&&(G.phase==='play'||G.phase==='over')&&match&&A){a.className='br-hud';document.body.classList.add('b3on');GB.winFx(G,me);const h=hudHtml();if(h!==lastHud){lastHud=h;a.innerHTML=h}{const pk=a.querySelector('.du-pick'),en=match.ents[me];if(pk&&en){const t=Math.min(30,(performance.now()-(en.ai.hidAt||performance.now()))/1000);pk.querySelector('.du-tbar i').style.width=(100-t/30*100).toFixed(1)+'%';pk.querySelector('.du-cnt').textContent='Offensive in '+Math.max(0,Math.ceil(30-t))+' s'}}
   if(G.phase==='play'&&match.ents[me]&&('ontouchstart' in window||isTouch))ensureCtl();if(ctl){ctl.style.display=G.phase==='play'&&match.ents[me]?'':'none';const en=match.ents[me],el=!!(en&&G.auto[me]);ctl.classList.toggle('el',el);ctl.classList.toggle('nofire',el&&!!en&&en.ai.st==='hidden')}
   if(!hudT)hudT=setInterval(()=>{if(A&&match)render()},120);return}
  if(hudT){clearInterval(hudT);hudT=null}if(ctl)ctl.style.display='none';a.className='';document.body.classList.remove('b3on');lastHud='';
@@ -1795,7 +1798,7 @@ function render(){if(__dead)return;const a=$('#app');
    <p style="margin-top:12px">`+(G.host===me?`<button class="btn" id="go" ${P.length<2?'disabled':''}>Spiel starten</button> <button class="btn s" id="bot" ${P.some(p=>p.bot)||P.length>=2?'disabled':''}>Bot als Gegner</button> <button class="btn s" id="unbot">Bot entfernen</button>`:'Warte, bis der Gastgeber startet …')+`</p></div>`}
  h+=`<details class="box"><summary>So geht’s</summary><ul><li><b>Ziel:</b> Bring die Leben deines Gegners auf 0.</li><li>Ihr startet in einer Schutzblase, in die nicht geschossen werden kann. Sie verschwindet, sobald du sie verlässt.</li><li><b>Computer:</b> WASD laufen, ins Bild klicken und mit der Maus umsehen, Linksklick schießen, Rechtsklick heilen, E öffnet Kisten.</li><li><b>Handy:</b> Stick zum Laufen, auf dem Bild wischen zum Umsehen, FEUER und HEILEN.</li><li><b>Elias Modus:</b> Im Versteck Linksklick für Offensive, Rechtsklick für eine neue Kiste. In der Offensive ist jeder Linksklick ein Schuss.</li><li><b>Waffen-Ränge:</b> ${DU_RAR.map(r=>`<b style="color:${r.c}">${r.n}</b>`).join(' → ')}</li></ul></details>`;
  a.innerHTML=h}
-__add('click',e=>{const t=e.target,id=t.id,cl=x=>t.closest&&t.closest(x);
+__add('click',e=>{const t=e.target,id=((t.closest&&t.closest('button[id]'))||t).id,cl=x=>t.closest&&t.closest(x);
  if(id==='mk')enter('',true);
  else if(id==='jn'){const c=$('#cd').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===4)enter(c,false);else{err='Bitte den 4-stelligen Code eingeben.';render()}}
  else if(t.dataset&&t.dataset.kick){if(G&&G.host===me&&t.dataset.kick!==me)db.doc(base()+'/p/'+t.dataset.kick).delete()}
@@ -1804,7 +1807,7 @@ __add('click',e=>{const t=e.target,id=t.id,cl=x=>t.closest&&t.closest(x);
  else if(id==='du-lob'){if(G&&G.host===me)W.push({...G,phase:'lobby'})}
  else if(id==='bot'){if(!G||G.host!==me)return;db.doc(base()+'/p/bot1').set({id:'bot1',name:'Bot',bot:true,auto:true,t:Date.now()})}
  else if(id==='unbot'){if(!G||G.host!==me)return;P.filter(p=>p.bot).forEach(b=>db.doc(base()+'/p/'+b.id).delete())}
- else if(id==='du-off'||id==='du-hide'||id==='du-crate'){const en=match&&match.ents[me];if(!en||!started())return;aiSet(en,id==='du-off'?'attack':id==='du-hide'?'hide':'crate');render()}
+ else if(id==='du-off'||id==='du-hide'||id==='du-crate'){const en=match&&match.ents[me];if(!en||!started())return;if(id==='du-crate'&&en.ai.st!=='hidden')return;if(id==='du-off'&&en.ai.st==='attack')return;aiSet(en,id==='du-off'?'attack':id==='du-hide'?'hide':'crate');render()}
  else if(id==='du-open')tryOpen()});
 render();
 (async()=>{try{db=await getDb()}catch(e){db=null}if(!db){db=localDb();offline=true;render()}else{render();const c=hc();if(c&&ls('gb_name')){name=ls('gb_name');enter(c,false)}}})();
