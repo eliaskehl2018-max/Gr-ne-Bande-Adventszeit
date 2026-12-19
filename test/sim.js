@@ -35,6 +35,8 @@ function count(g) {
   for (let i = 0; i < nb; i++) { click('bot'); for (let k = 0; k < 5; k++) await flush() }
   const T = root.__t; let nog = 0, games = 0, moves = 0, stalls = 0, invErr = 0, rounds = 0, statsWin = {};
   if (process.env.STOCK) { click('', { n: process.env.STOCK }); for (let k = 0; k < 5; k++) await flush() }
+  if (process.env.LV) { click('', { lv: process.env.LV }); for (let k = 0; k < 5; k++) await flush() }
+  if (process.env.NI) { click('', { ni: process.env.NI }); for (let k = 0; k < 5; k++) await flush() }
   click('go'); await flush();
   while (games < N) {
     const g = T.G(); if (!g) { await flush(); continue }
@@ -47,6 +49,7 @@ function count(g) {
     if (k >= 200) { stalls++; console.log('HÄNGER bei', JSON.stringify({ phase: g.phase, turn: g.order[g.turn], seq: g.seq }).slice(0, 300)); if (stalls > 3) break }
     moves++; if (moves > 400000) { console.log('zu viele Züge'); break }
   }
+  if (game === 'schrot') { const g = T.G(); console.log('mx', g.mx, 'ni', g.ni, 'items', JSON.stringify(g.it).slice(0, 120)) }
   console.log(JSON.stringify({ game, games, rounds, moves, stalls, invErr, errors: errors.length, err: T.err(), siege: statsWin }));
   if (errors.length) console.log(errors.slice(0, 5));
   inst.destroy(); process.exit(stalls || invErr || errors.length ? 1 : 0);
