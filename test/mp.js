@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
-const URL='file:///home/user/work/gruene-bande-spielesammlung.html';
-(async()=>{const b=await chromium.launch();const errs=[];
+const URL=process.env.URL||'file:///home/user/work/gruene-bande-spielesammlung.html';
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const errs=[];
  async function player(name){const c=await b.newContext({viewport:{width:800,height:1000}});await c.addInitScript(u=>{try{localStorage.setItem('gb_mqtt',u)}catch(e){}},process.env.BROKER||'ws://localhost:8883');
   const p=await c.newPage();p.on('pageerror',e=>errs.push(name+': '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push(name+': '+m.text())});return p}
  const res={};
@@ -30,10 +30,10 @@ const URL='file:///home/user/work/gruene-bande-spielesammlung.html';
     if(g==='skipbo'){await C('#fin');await P.waitForTimeout(200);if(await C('[data-a="fh"]')){await P.waitForTimeout(100);await C('[data-a="fd"]')}else await C('#endt')}
     seen++;await P.waitForTimeout(300)}
    await A.waitForTimeout(300)}
-  const la=await A.textContent('#app small'),lb=await B.textContent('#app small');
+  const la=await A.textContent('#app small',{timeout:2000}).catch(()=>''),lb=await B.textContent('#app small',{timeout:2000}).catch(()=>'');
   // Synchronität: beide sehen denselben Log
   await A.waitForTimeout(1500);const sa=(await A.textContent('#app')).match(/(\S+ (legt|zieht|deckt|nimmt|passt|beendet)[^.!]*)/),sb=(await B.textContent('#app')).match(/(\S+ (legt|zieht|deckt|nimmt|passt|beendet)[^.!]*)/);
-  if(g==='schrot'){await A.waitForTimeout(2500);res[g+'Sync']=(await A.textContent('#app p small'))===(await B.textContent('#app p small'))}
+  if(g==='schrot'){await A.waitForTimeout(2500);{const sel=(await A.$('.b3-log'))?'.b3-log':'#app p small';res[g+'3D']=sel==='.b3-log'&&!!(await B.$('#br3 canvas'));res[g+'Sync']=(await A.textContent(sel))===(await B.textContent(sel));res[g+'Log']=(await A.textContent(sel)).slice(0,80)}}
   res[g]={ablageNachZiehen:globalThis.DISC||0,code,menschenZuege:seen,logA:sa&&sa[1].slice(0,60),logB:sb&&sb[1].slice(0,60)};
   await A.screenshot({path:'mp-'+g+'-A.png'});await B.screenshot({path:'mp-'+g+'-B.png'});
   await A.context().close();await B.context().close()}
