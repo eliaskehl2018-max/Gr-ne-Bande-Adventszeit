@@ -17,11 +17,12 @@ global.history = { replaceState() {} }; global.addEventListener = () => {}; glob
 const realST = setTimeout; global.setTimeout = (f, d) => realST(f, 0);
 let errors = [];
 const origWarn = console.warn; console.warn = (...a) => { if (!process.env.FAILBOT) errors.push(a.join(' ')); };
-eval(src + '\n;global.__mounts={uno:mount_uno,skipbo:mount_skipbo,skyjo:mount_skyjo};');
+eval(src + '\n;global.__mounts={uno:mount_uno,skipbo:mount_skipbo,skyjo:mount_skyjo,schrot:mount_schrot};');
 const flush = () => new Promise(r => realST(r, 0));
 const click = (id, ds = {}) => { const t = { id, dataset: ds, closest: () => null, classList: { contains: () => false } }; handlers.filter(h => h[0] === 'click').forEach(h => h[1]({ target: t })) };
-const TOTAL = { uno: 108, skipbo: 162, skyjo: 150 };
+const TOTAL = { uno: 108, skipbo: 162, skyjo: 150, schrot: 0 };
 function count(g) {
+  if (game === 'schrot') { let v = 0; g.order.forEach(i => { if (g.hp[i] < 0 || g.hp[i] > g.mx) v++; if ((g.it[i] || []).length > 8) v++ }); if (!(g.pos < g.mag.length)) v++; if (g.phase === 'play' && !(g.hp[g.order[g.turn]] > 0)) v++; return v }
   if (game === 'uno') return g.deck.length + g.disc.length + g.order.reduce((a, i) => a + g.hands[i].length, 0);
   if (game === 'skipbo') { let n = g.draw.length + g.rec.length; for (let k = 0; k < 4; k++) n += g.build[k].length; g.order.forEach(i => { n += g.hand[i].length + g.stock[i].length; for (let j = 0; j < 4; j++) n += g.disc[i][j].length }); return n }
   if (game === 'skyjo') return g.draw.length + g.disc.length + (g.hold !== null ? 1 : 0) + g.order.reduce((a, i) => a + g.grid[i].filter(c => !c.r).length, 0);
@@ -37,7 +38,7 @@ function count(g) {
   click('go'); await flush();
   while (games < N) {
     const g = T.G(); if (!g) { await flush(); continue }
-    if (g.phase === 'over') { games++; statsWin[g.winner && g.winner.startsWith('bot') ? 'bot' : 'mensch'] = (statsWin[g.winner && g.winner.startsWith('bot') ? 'bot' : 'mensch'] || 0) + 1; click(game === 'skyjo' ? 'ng' : 'go'); await flush(); continue }
+    if (g.phase === 'over') { games++; statsWin[g.winner && g.winner.startsWith('bot') ? 'bot' : 'mensch'] = (statsWin[g.winner && g.winner.startsWith('bot') ? 'bot' : 'mensch'] || 0) + 1; click(game === 'skyjo' || game === 'schrot' ? 'ng' : 'go'); await flush(); continue }
     if (g.phase === 'roundover') { rounds++; click('nr'); await flush(); continue }
     const c = count(g); if (c !== TOTAL[game]) { invErr++; if (invErr < 3) console.log('Kartenzahl falsch:', c, 'phase', g.phase) }
     const seq0 = (g.gid || '') + g.round + ':' + g.seq;
