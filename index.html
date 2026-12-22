@@ -2699,7 +2699,7 @@ function du_map_house(){const W=[],T=.3,hw=(x0,x1,z,f,o)=>W.push({x:(x0+x1)/2,z,
  /* Gebäude im Hof: Garage, Schuppen, Bunker (und gespiegelt) */
  const BL=[],bld=(x0,x1,z0,z1,k,op)=>{BL.push({x0,x1,z0,z1,k,op});const side=(nm,a0,a1,fix,hz)=>{let cuts=(op[nm]||[]).slice().sort((p,q)=>p[0]-q[0]),c=a0;const seg=(p,q,o)=>{if(q-p<.05)return;hz?hw(p,q,fix,0,{hs:0,bd:k,...(o||{})}):vw(p,q,fix,0,{hs:0,bd:k,...(o||{})})};cuts.forEach(([p,q,w])=>{seg(c,p);if(w)seg(p,q,{low:1,win:1});c=q});seg(c,a1)};
   side('z0',x0,x1,z0,1);side('z1',x0,x1,z1,1);side('x0',z0+.15,z1-.15,x0,0);side('x1',z0+.15,z1-.15,x1,0)};
- bld(-27,-20,-4,4,'garage',{x1:[[-1.7,1.7]],x0:[[1,3.6]],z0:[[-25,-22.5,1]]});W.push({x:-24.3,z:-1.6,w:3.4,d:1.6,f:0,low:1,car:1},{x:-26.4,z:-1.2,w:.6,d:2.4,f:0,cb:1});
+ bld(-27,-20,-4,4,'garage',{x1:[[-1.7,1.7]],x0:[[1,3.6]],z0:[[-25,-22.5,1]]});W.push({x:-23.95,z:-1.6,w:3.9,d:1.6,f:0,low:1,car:1},{x:-24.88,z:-1.6,w:1.5,d:1.24,f:0,car:1,inv:1},{x:-26.4,z:-1.2,w:.6,d:2.4,f:0,cb:1});
  bld(-24,-17,-27.5,-21.5,'shed',{z1:[[-22,-19.4]],x1:[[-26.5,-23.9]],x0:[[-26,-24,1]]});W.push({x:-22.6,z:-26.95,w:2.2,d:.6,f:0,low:1,tb:1});
  bld(16,23,-29,-24,'bunker',{z1:[[18.2,20.8]],x0:[[-27.6,-25.4,1]]});W.push({x:22.5,z:-26.7,w:.6,d:3,f:0,cb:1});
  bld(-29.6,-24.4,7.2,15.8,'wache',{x1:[[9.6,11.4],[13.2,14.8,1]],z0:[[-28.4,-26.4,1]],z1:[[-27.8,-25.8]]});W.push({x:-28.9,z:12.6,w:.6,d:2.2,f:0,cb:1},{x:-26.6,z:9.2,w:1.6,d:.8,f:0,low:1,tb:1},{x:-28.55,z:15.1,w:1.5,d:.7,f:0,low:1});
@@ -2867,7 +2867,7 @@ function du_map_titanic(){const W=[],T=.3,hw=(x0,x1,z,f,o)=>W.push({x:(x0+x1)/2,
  signs.filter(q=>q.f===0&&q.x>0).forEach(q=>{if(q.t==='SQUASH-COURT')q.t='POSTRAUM';if(q.t==='SCHWIMMBAD')q.t='TÜRKISCHES BAD'});
  [[-3.6,72],[-5.6,72],[-3.4,77],[3.2,78.6],[-2.2,81.6]].forEach(([x,z])=>put(x,z,.9,2,0,{bnk:1}));put(0,72.5,1.6,.9,0,{low:1,tb:1});
  /* Laderaum: Renault, Kistenstapel, Paletten, Fässer */
- put(-.2,61,3.4,1.6,0,{low:1,car:1});put(7.4,63.6,2,2,0);put(-7.4,58.4,2,2,0);put(-7.4,63.8,1.2,1,0,{low:1,pal:1});[[7.9,58],[7.2,57.4],[1.2,64.9],[-2,57.2]].forEach(([x,z])=>put(x,z,.62,.62,0,{low:1,brl:1}));
+ put(-.2,61,3.9,1.6,0,{low:1,car:1});put(-1.13,61,1.5,1.24,0,{car:1,inv:1});put(7.4,63.6,2,2,0);put(-7.4,58.4,2,2,0);put(-7.4,63.8,1.2,1,0,{low:1,pal:1});[[7.9,58],[7.2,57.4],[1.2,64.9],[-2,57.2]].forEach(([x,z])=>put(x,z,.62,.62,0,{low:1,brl:1}));
  /* Squash-Court (Steuerbord), Postraum (Backbord) */
  vw(46,56,0,0,ST);put(-1,54.9,1.4,.5,0,{low:1,bchx:1});[48.6,51.4,54].forEach(z=>put(8.6,z,.7,1.9,0,{cb:1,mrk:1}));put(2.4,51,1.6,2.6,0,{low:1,cnt:1});[[6.4,49],[6.8,47.6],[1,54.6]].forEach(([x,z])=>put(x,z,.9,.8,0,{low:1,sck:1}));
  /* Schwimmbad (Steuerbord), Türkisches Bad (Backbord) */
@@ -3671,14 +3671,39 @@ function DU3D(T){const SHIP=!!MAP.ship;const host=document.createElement('div');
  const barM=[0x2d4a6a,0x7a2420,0x3e4a2a,0x6a5a2a].map(c=>{const t=ctex(128,128,(x,w,h)=>{x.fillStyle='#'+c.toString(16).padStart(6,'0');x.fillRect(0,0,w,h);for(const y of [h*.3,h*.68]){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,y,w,4);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(0,y+4,w,2)}for(let i=0;i<26;i++)blob(x,R()*w,R()*h,rr(4,16),rr(3,22),'rgba(110,55,22,.6)');for(let i=0;i<500;i++){x.fillStyle=`rgba(0,0,0,${R()*.2})`;x.fillRect(R()*w,R()*h,2,2)}});return new T.MeshStandardMaterial({map:t,metalness:.5,roughness:.6})});
  function barrel(x,y0,z,par){const m=barM[(R()*4)|0];smesh(new T.CylinderGeometry(.29,.29,.88,18),m,{x,y:y0+.44,z,recv:true},par);smesh(new T.TorusGeometry(.29,.012,6,20),m,{x,y:y0+.87,z,rx:Math.PI/2},par);smesh(new T.TorusGeometry(.29,.012,6,20),m,{x,y:y0+.02,z,rx:Math.PI/2},par);smesh(new T.CircleGeometry(.03,10),capM,{x:x+.15,y:y0+.885,z,rx:-Math.PI/2,cast:false},par)}
  function pallet(b,y0,par){const n=4;for(let i=0;i<n;i++){const y=y0+i*.15;[-1,0,1].forEach(s=>wbox(b.w>=b.d?b.w:.1,.08,b.w>=b.d?.1:b.d,b.x+(b.w>=b.d?0:s*(b.w/2-.05)),y,b.z+(b.w>=b.d?s*(b.d/2-.05):0),wdM,par,{ao:false}));for(let k=0;k<5;k++){const a=-.5+k*.25;b.w>=b.d?wbox(.12,.025,b.d,b.x+a*(b.w-.12),y+.08,b.z,wdM,par,{ao:false}):wbox(b.w,.025,.12,b.x,y+.08,b.z+a*(b.d-.12),wdM,par,{ao:false})}}wbox(b.w*.8,.45,b.d*.8,b.x,y0+n*.15,b.z,M(0xb7b4a8,{roughness:.5,metalness:.1}),par)}
- function carM(b,y0){const cg=new T.Group();cg.position.set(b.x,y0||0,b.z);scene.add(cg);const pm=new T.MeshStandardMaterial({color:0x6e1612,metalness:.55,roughness:.32}),gm=new T.MeshStandardMaterial({color:0x0b1118,metalness:.9,roughness:.06}),tm=M(0x121212,{roughness:.85}),rm=M(0x9aa0a6,{metalness:.85,roughness:.3}),W=b.w,D=b.d;
-  smesh(new T.BoxGeometry(W,.5,D),pm,{y:.52,recv:true},cg);smesh(new T.BoxGeometry(W*.98,.12,D*1.01),M(0x1a1a1a,{roughness:.7}),{y:.3},cg);smesh(new T.BoxGeometry(W*.5,.42,D*.88),pm,{x:-.1,y:.98,recv:true},cg);
-  smesh(new T.BoxGeometry(W*.46,.34,D*.9),gm,{x:-.1,y:.99},cg);smesh(new T.BoxGeometry(.08,.34,D*.8),gm,{x:-.1+W*.25,y:.95,rz:-.45},cg);smesh(new T.BoxGeometry(.08,.3,D*.8),gm,{x:-.1-W*.25,y:.95,rz:.4},cg);
-  smesh(new T.BoxGeometry(W*.26,.06,D*.96),pm,{x:-.1+W*.32,y:.8,rz:-.12},cg);[-1,1].forEach(s=>{smesh(new T.BoxGeometry(.04,.1,.24),new T.MeshStandardMaterial({color:0xfff2d0,emissive:0x998866,emissiveIntensity:.4}),{x:W/2,y:.6,z:s*D*.32},cg);smesh(new T.BoxGeometry(.04,.08,.2),new T.MeshStandardMaterial({color:0x7a0a0a,emissive:0x400000}),{x:-W/2,y:.62,z:s*D*.34},cg)});
-  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,c2])=>{smesh(new T.CylinderGeometry(.31,.31,.22,20),tm,{x:a*W*.31,y:.31,z:c2*D*.47,rx:Math.PI/2},cg);smesh(new T.CylinderGeometry(.18,.18,.23,12),rm,{x:a*W*.31,y:.31,z:c2*D*.47,rx:Math.PI/2},cg)});bake(cg)}
+ /* Renault Type CB Coupé de Ville, 1912: Haube wie eine Kohlenschaufel, Kühler dahinter, offener Fahrersitz, geschlossene Kabine */
+ function carM(b,y0,par){const cg=new T.Group();cg.position.set(b.x,y0||0,b.z);(SHIP&&par||scene).add(cg);
+  const red=new T.MeshStandardMaterial({color:0x7a1420,metalness:.35,roughness:.28,emissive:0x140204}),blk=new T.MeshStandardMaterial({color:0x111214,metalness:.4,roughness:.35}),br=new T.MeshStandardMaterial({color:0xd0a243,metalness:.85,roughness:.24,emissive:0x2a1c05}),gl=new T.MeshStandardMaterial({color:0x1b2630,metalness:.8,roughness:.08,emissive:0x1a1206}),tyr=M(0xcfc8b8,{roughness:.9}),wd=M(0x8a5a2c,{roughness:.6}),lea=M(0x4a2616,{roughness:.6}),lit=new T.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd890,emissiveIntensity:.9});
+  const P=(g,m,p)=>smesh(g,m,{recv:true,...p},cg),B=(w,h,d,m,x,y,z,o)=>P(new T.BoxGeometry(w,h,d),m,{x,y,z,...o});
+  const X=(pts,dp,m,z,bv)=>{const sh=new T.Shape();pts.forEach((q,k)=>q.length>2?sh.quadraticCurveTo(q[0],q[1],q[2],q[3]):k?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));return P(new T.ExtrudeGeometry(sh,{depth:dp-2*bv,bevelEnabled:bv>0,bevelSize:bv,bevelThickness:bv,bevelSegments:3,curveSegments:10}),m,{z:z-dp/2+bv})};
+  /* Fahrgestell, Trittbretter */
+  B(3.3,.1,.62,blk,0,.5,0);[-1,1].forEach(s=>{B(1.75,.045,.26,blk,-.02,.4,s*.64);B(1.75,.02,.03,br,-.02,.43,s*.765);B(.1,.1,.03,br,-.95,.62,s*.72)});
+  /* Haube, Kühler, Laternenhalter */
+  X([[.86,.6],[.86,1.12],[1.35,1.12,1.72,.72],[1.76,.6]],.62,red,0,.06);B(.02,.03,.64,br,.93,1.17,0);X([[.93,1.165],[1.38,1.155,1.76,.76],[1.745,.745],[1.37,1.135,.93,1.145]],.03,br,0,0);
+  [0,1,2,3].forEach(k=>[-1,1].forEach(s=>B(.025,.2,.02,blk,1+k*.12,.8,s*.313)));
+  B(.13,.66,1.02,blk,.77,.9,0);[-1,1].forEach(s=>{B(.15,.68,.03,br,.77,.9,s*.51);for(let k=0;k<4;k++)B(.015,.56,.012,br,.84,.9,s*(.36+k*.035))});B(.15,.03,1.05,br,.77,1.245,0);P(new T.CylinderGeometry(.045,.055,.07,12),br,{x:.77,y:1.29});
+  P(new T.CylinderGeometry(.03,.03,.74,8),blk,{x:1.72,y:.56,rx:Math.PI/2});P(new T.TorusGeometry(.05,.012,6,12),br,{x:1.86,y:.55,ry:Math.PI/2});
+  /* Scheinwerfer und Laternen aus Messing */
+  [-1,1].forEach(s=>{P(new T.CylinderGeometry(.13,.085,.17,18),br,{x:1.6,y:.93,z:s*.47,rz:-Math.PI/2});P(new T.TorusGeometry(.128,.016,8,20),br,{x:1.69,y:.93,z:s*.47,ry:Math.PI/2});P(new T.CylinderGeometry(.115,.115,.02,18),lit,{x:1.69,y:.93,z:s*.47,rz:Math.PI/2});B(.03,.3,.03,blk,1.58,.71,s*.45);
+   B(.1,.16,.1,lit,.62,1.22,s*.62);B(.12,.03,.12,br,.62,1.13,s*.62);B(.12,.03,.12,br,.62,1.315,s*.62);P(new T.ConeGeometry(.055,.08,10),br,{x:.62,y:1.37,z:s*.62});B(.03,.03,.12,br,.66,1.12,s*.55)});
+  /* offener Fahrerplatz */
+  X([[.72,.55],[.72,1.0],[.45,.98,.3,.78],[.0,.74],[-.2,.78],[-.2,.55]],1.12,red,0,.03);B(.42,.16,.98,lea,-.02,.86,0);B(.1,.42,.98,lea,-.17,1.12,0,{rz:.1});for(let k=-2;k<3;k++)B(.03,.36,.012,blk,-.115,1.12,k*.18,{rz:.1});
+  P(new T.CylinderGeometry(.018,.018,.62,8),br,{x:.42,y:1.08,z:.24,rz:.85});P(new T.TorusGeometry(.17,.017,8,24),wd,{x:.2,y:1.28,z:.24,ry:Math.PI/2,rz:0,rx:0});[0,1].forEach(k=>B(.015,k?.32:.015,k?.015:.32,br,.2,1.28,.24));
+  P(new T.SphereGeometry(.045,10,8),blk,{x:.36,y:.98,z:-.62});P(new T.ConeGeometry(.055,.13,12),br,{x:.46,y:.98,z:-.62,rz:-Math.PI/2});
+  /* Kabine: unten rot mit gerundetem Heck, Fenster, schwarzes Dach */
+  X([[-.24,.55],[-.24,1.24],[-1.62,1.24],[-1.7,.8,-1.42,.55]],1.2,red,0,.04);
+  B(1.3,.56,1.06,gl,-.94,1.52,0);[[-.28,.1],[-.84,.07],[-1.02,.07],[-1.58,.12]].forEach(([x,w])=>[-1,1].forEach(s=>B(w,.6,.05,red,x,1.52,s*.555)));[-1,1].forEach(s=>{B(.05,.6,.1,red,-.255,1.52,s*.5);B(.05,.6,.24,red,-1.61,1.52,s*.45)});B(.05,.6,.05,red,-.255,1.52,0);
+  [-1,1].forEach(s=>{B(1.4,.03,.02,br,-.93,1.245,s*.605);B(1.4,.05,.06,red,-.93,1.8,s*.56);B(.02,.62,.015,blk,-.36,.92,s*.602);B(.02,.62,.015,blk,-.8,.92,s*.602);B(.12,.025,.03,br,-.44,1.12,s*.625)});
+  X([[-.1,1.82],[-.1,1.86],[-.9,1.98,-1.72,1.85],[-1.72,1.82]],1.24,blk,0,.03);[-1,1].forEach(s=>P(new T.CylinderGeometry(.012,.012,1.56,6),br,{x:-.91,y:1.845,z:s*.625,rz:Math.PI/2}));
+  B(.02,.1,.34,blk,-1.72,.68,0);{const pt=ctex(128,48,(x,w,h)=>{x.fillStyle='#14161a';x.fillRect(0,0,w,h);x.strokeStyle='#d8b050';x.lineWidth=3;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#f4ead0';x.font='900 25px Georgia';x.textAlign='center';x.textBaseline='middle';x.fillText('CB 1912',w/2,h/2+1)}),pm=new T.MeshStandardMaterial({map:pt,roughness:.5});P(new T.PlaneGeometry(.36,.135),pm,{x:-1.735,y:.68,ry:-Math.PI/2,cast:false});P(new T.PlaneGeometry(.36,.135),pm,{x:1.9,y:.7,ry:Math.PI/2,cast:false});B(.015,.15,.38,br,1.885,.7,0);B(.1,.02,.03,blk,1.82,.68,0)}
+  /* Kotflügel und Speichenräder */
+  [[1.3,-.25,2.75],[-1.22,.3,3.35]].forEach(([x,a0,a1])=>[-1,1].forEach(s=>{const sh=new T.Shape();sh.absarc(0,0,.52,a0,a1,false);sh.absarc(0,0,.485,a1,a0,true);P(new T.ExtrudeGeometry(sh,{depth:.27,bevelEnabled:false,curveSegments:16}),blk,{x,y:.42,z:s*.655-.135})}));
+  const whl=(x,y,z,s)=>{P(new T.TorusGeometry(.355,.06,10,28),tyr,{x,y,z});P(new T.TorusGeometry(.29,.022,8,24),red,{x,y,z});for(let k=0;k<6;k++)B(.56,.034,.034,wd,x,y,z,{rz:k*Math.PI/6});P(new T.CylinderGeometry(.075,.075,.13,14),wd,{x,y,z,rx:Math.PI/2});P(new T.CylinderGeometry(.045,.05,.17,12),br,{x,y,z:z+s*.02,rx:Math.PI/2})};
+  [1.3,-1.22].forEach(x=>{[-1,1].forEach(s=>whl(x,.415,s*.655,s));P(new T.CylinderGeometry(.03,.03,1.24,8),blk,{x,y:.415,rx:Math.PI/2})});whl(.3,.82,.72,1);
+  bake(cg)}
  function crateStack(b,h,y0,par){const n=Math.round(b.w),m2=Math.round(b.d),lv=h>2.4?2:2,ch=h/lv;for(let l=0;l<lv;l++)for(let i=0;i<n;i++)for(let k=0;k<m2;k++){const sh=l?rr(-.04,.04):0;wbox(b.w/n-.02,ch-.02,b.d/m2-.02,b.x-b.w/2+(i+.5)*b.w/n+sh,y0+l*ch,b.z-b.d/2+(k+.5)*b.d/m2+sh,crM,SHIP?par:scene,{uvBox:1})}}
  const graf=[];MAP.walls.forEach(b=>{const f=b.f||0,tf=NL>1&&f===NL-1,par=b.fac&&!tf?LG[f].o:grpAt(f,b.x,b.z),y0=fy(f);if(b.inv)return;if(shipObj&&shipObj(b,f,par,y0))return;
-  if(b.car){carM(b,y0);return}if(b.brl){barrel(b.x,y0,b.z,par);return}if(b.pal){pallet(b,y0,par);return}
+  if(b.car){carM(b,y0,par);return}if(b.brl){barrel(b.x,y0,b.z,par);return}if(b.pal){pallet(b,y0,par);return}
   const mat=b.bd?bdM[b.bd]||blkM:SHIP&&b.hs?SH.mat(b):b.hs?plM:blkM;
   if(b.low){if(b.win){const top=b.bd?FH-.2:tf?2.6:TOP0;wbox(b.w,1,b.d,b.x,y0,b.z,mat,par);wbox(b.w,top-2.15,b.d,b.x,y0+2.15,b.z,mat,par,{ao:false});winFrame(b,y0,par,top)}else if(b.tb)table(b,y0,par);else if(b.rl)rail(b,y0,par);else sofa(b,y0,par);return}
   if(b.cb){cabinet(b,y0,par);return}
