@@ -274,8 +274,8 @@ body.m-out::before,body.m-hall::before{background:radial-gradient(ellipse at 50%
 @media(prefers-reduced-motion:reduce){.kb-steam{display:none}}
 
 body.m-skyjo #app{padding-bottom:76px}
-.sk-turn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:25;width:max-content;max-width:92vw;margin:0;font-size:17px;padding:7px 14px;border-radius:20px;background:#0b1f14f0;border:1px solid #ffffff33;font-weight:800;text-align:center;box-shadow:0 4px 14px #0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sk-turn.me{background:#d4af37;color:#1a1400;border-color:#ffd96b;animation:skt 1.2s ease-in-out infinite alternate}
+.sk-turn{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:25;width:max-content;max-width:92vw;margin:0;font-size:17px;padding:7px 14px;border-radius:20px;background:#0b1f14f0;border:1px solid #ffffff33;font-weight:800;text-align:center;box-shadow:0 4px 14px #0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .sk-turn.ov{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 54px)}body:has(#gb-abs) #app .sk-turn.ov{top:calc(env(safe-area-inset-top,0px) + 104px)}@media(max-height:520px){#app .sk-turn.ov,body:has(#gb-abs) #app .sk-turn.ov{top:auto;bottom:12px;left:auto;right:12px;transform:none;animation:none}}.sk-turn.me{background:#d4af37;color:#1a1400;border-color:#ffd96b;animation:skt 1.2s ease-in-out infinite alternate}
 @keyframes skt{from{box-shadow:0 0 0 #ffd96b00}to{box-shadow:0 0 12px #ffd96b88}}
 .sk-rank{list-style:none;margin:0 auto 8px;padding:0;max-width:360px;text-align:left}
 .sk-rank li{display:flex;align-items:center;gap:10px;padding:7px 10px;margin:4px 0;border-radius:10px;background:#ffffff10}
@@ -374,7 +374,7 @@ body.br-dying .b3-over,body.br-dying .b3-bot,body.br-dying .b3-top,body.br-dying
 #br3 canvas{display:block;width:100%;height:100%}
 body.b3on::before{display:none}
 #app.br-hud{position:fixed;inset:0;max-width:none;margin:0;padding:0;pointer-events:none;z-index:12}
-#app.br-hud .b3p,#app.br-hud .sk-turn{pointer-events:auto}
+#app.br-hud .b3p{pointer-events:auto}
 .b3-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 190px));display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none!important}
 .b3-log{background:#06140cc8;border:1px solid #d4af3755;border-radius:12px;padding:5px 10px;font-size:12px;text-align:center;line-height:1.3;max-height:3.9em;overflow:hidden}
 .b3-mag{background:#06140cc8;border-radius:12px;padding:2px 10px 5px;font-size:12px;text-align:center}.b3-mag .br-row{margin:4px 0 2px}
@@ -1000,7 +1000,7 @@ render();
 const WT=GB.watch({G:()=>G,P:()=>P,me:()=>me,dead:()=>__dead,live,setAuto:(i,o)=>setAuto(i,o),host:()=>db.doc('games/'+KEY+'_'+code).set({...G,host:me})});
 return{destroy(unload){GB.leave(db,KEY,code,G,P,me,unload);__dead=true;WT();try{unsubs.forEach(u=>u())}catch(e){}BR.stop();clearTimeout(nt);__dl.forEach(x=>document.removeEventListener(x[0],x[1]))}}}
 
-function mount_skyjo(root){const KEY='skyjo',__dl=[];let __dead=false;const __add=(e,f)=>{document.addEventListener(e,f);__dl.push([e,f])};
+function mount_skyjo(root){const KEY='skyjo',__dl=[],skAC=new AbortController();let __dead=false;const __add=(e,f)=>{document.addEventListener(e,f);__dl.push([e,f])};
 
 const $=s=>s==='#app'?root:root.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1136,8 +1136,11 @@ function render(){if(__dead)return;const a=$('#app');let h=`<h1>Grüne Bande Sky
   h+=GB.stuckBox(s,me,P);
   }
  h+=`<details class="box"><summary>Grundregeln Skyjo</summary><ul><li>Jeder hat 12 Karten in 4 Spalten. Zu Beginn deckt jeder Karten auf (in der Lobby einstellbar, Standard sind 2), wer die höchste Summe hat, fängt an.</li><li>Wer dran ist, zieht vom Nachziehstapel oder nimmt die oberste Ablagekarte. Die Karte ersetzt eine eigene Karte (die ersetzte kommt auf die Ablage). Eine gezogene Karte darfst du auch ablegen, dann deckst du eine verdeckte Karte auf.</li><li>Stehen in einer Spalte drei gleiche offene Karten, wird die Spalte abgeräumt.</li><li>Sind bei jemandem alle Karten offen, bekommen die anderen noch einen letzten Zug. Dann zählen die Karten als Punkte. Wer die Runde beendet hat, aber nicht die niedrigste Punktzahl hat, bekommt seine Punkte verdoppelt.</li><li>Hausregel: Statt zu ziehen darfst du in deinem Zug auch einfach eine verdeckte Karte von dir aufdecken, dann ist der nächste dran.</li><li>Ab der 2. Runde beginnt, wer die vorige Runde beendet hat.</li><li>Das Spiel endet, sobald jemand 100 Punkte erreicht. Es gewinnt, wer dann die wenigsten Punkte hat.</li><li>Alle aufgedeckten Karten sind für alle sichtbar, verdeckte Karten bleiben geheim. Es gibt kein Zeitlimit.</li></ul></details>`;
- GB.html(a,h);botTick();fx();
- {const k=G&&G.grid&&G.grid[me]&&mine(me)&&G.phase==='play'?(G.mf?'mf':G.hold!==null?'h':''):'';if(k&&k!==a._sk){const m=a.querySelector('#myg');if(m&&m.scrollIntoView&&m.getBoundingClientRect){const r=m.getBoundingClientRect();if(r.top<0||r.bottom>(typeof innerHeight==='number'?innerHeight:1e9))try{m.scrollIntoView({behavior:'smooth',block:'end'})}catch(e){}}}a._sk=k}}
+ GB.html(a,h);skOv();botTick();fx();
+ {const k=G&&G.grid&&G.grid[me]&&mine(me)?(G.phase==='setup'?'s':G.phase==='play'?(G.mf?'mf':G.hold!==null?'h':''):''):'';if(k&&k!==a._sk){const m=a.querySelector('#myg');if(m&&m.scrollIntoView&&m.getBoundingClientRect){const r=m.getBoundingClientRect();if(r.top<0||r.bottom>(typeof innerHeight==='number'?innerHeight:1e9))try{m.scrollIntoView({behavior:'smooth',block:'end'})}catch(e){}}}a._sk=k}}
+/* Das Schild weicht nach oben aus, sobald es Karten verdecken würde */
+function skOv(){if(__dead){skAC.abort();return}const t=root.querySelector('.sk-turn');if(!t)return;const y=innerHeight-64,w=t.offsetWidth/2,c=innerWidth/2,ov=[...root.querySelectorAll('.cg,#drawp,#disc')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>y&&r.top<innerHeight&&r.right>c-w-4&&r.left<c+w+4});t.classList.toggle('ov',ov)}
+addEventListener('scroll',skOv,{passive:true,signal:skAC.signal});addEventListener('resize',skOv,{signal:skAC.signal});
 __add('click',e=>{const t=e.target,id=t.id;
  if(id==='mk')enter('',true);
  else if(t.dataset&&t.dataset.kick){if(G&&G.host===me&&t.dataset.kick!==me)db.doc('games/'+KEY+'_'+code+'/p/'+t.dataset.kick).delete()}
@@ -1785,7 +1788,7 @@ function BR3D(T,api){
   for(let r=8;r<128;r+=1.5){x.strokeStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},${Math.random()<.5?255:0},.05)`;x.lineWidth=1;x.beginPath();x.arc(w/2,h/2,r,0,7);x.stroke()}
   for(let i=0;i<18;i++){const X=Math.random()*w,Y=Math.random()*h,rg=x.createRadialGradient(X,Y,0,X,Y,8+Math.random()*20);rg.addColorStop(0,'rgba(110,55,20,.55)');rg.addColorStop(1,'rgba(110,55,20,0)');x.fillStyle=rg;x.fillRect(0,0,w,h)}
   x.strokeStyle='#2a2c30';x.lineWidth=2.5;for(let k=0;k<6;k++){const a=k/6*Math.PI*2;x.beginPath();x.moveTo(w/2+Math.cos(a)*78,h/2+Math.sin(a)*78);x.lineTo(w/2+Math.cos(a)*108,h/2+Math.sin(a)*108);x.stroke();x.beginPath();x.arc(w/2+Math.cos(a)*108,h/2+Math.sin(a)*108,3,0,7);x.fill()}
-  x.fillStyle='#8a1010';x.font='900 15px system-ui,sans-serif';x.textAlign='center';x.save();x.translate(w/2,h/2);for(const [t2,a] of [['NICHT ANFASSEN',-.9],['5800 U/MIN',2.2]]){x.save();x.rotate(a);x.fillText(t2,0,-56);x.restore()}x.restore()});
+  x.fillStyle='#8a1010';x.font='900 15px system-ui,sans-serif';x.textAlign='center';x.save();x.translate(w/2,h/2);x.font='900 19px system-ui,sans-serif';for(const a0 of [0,Math.PI]){const t2='SÄGE VON RASUL';[...t2].forEach((c,i)=>{x.save();x.rotate(a0+(i-(t2.length-1)/2)*.2);x.fillText(c,0,-66);x.restore()})}x.restore()});
  bladeT.repeat.set(1/(2*SAW_R),1/(2*SAW_R));bladeT.offset.set(.5,.5);
  const bladeM=new T.MeshStandardMaterial({color:0xffffff,map:bladeT,metalness:.9,roughness:.3,envMap:envT,envMapIntensity:.9}),blade=new T.Group();sawG.add(blade);
  {const sh=new T.Shape(),N=56;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+.55)/N*Math.PI*2,a2=(i+1)/N*Math.PI*2;const P=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];if(!i)sh.moveTo(...P(a0,SAW_R-.022));sh.lineTo(...P(a1,SAW_R));sh.lineTo(...P(a1+.012,SAW_R-.006));sh.lineTo(...P(a2,SAW_R-.022))}
@@ -2534,7 +2537,7 @@ const IT={holy:{n:'Holy-Shaker',i:SHAKER,d:'Grauer Shaker mit schwarzem Deckel: 
  pill:{n:'Dosenbrot von 1945',i:'',d:'50 %: +2 Leben · 50 %: verschimmelt, −1 Leben'},
  lupe:{n:'Röntgenbrille',i:'<svg class="br-sv" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="13" r="4"/><circle cx="17" cy="13" r="4"/><path d="M11 13h2M3 12L1.5 9M21 12l1.5-3"/><path d="M5.5 11.5l3 3M15.5 11.5l3 3"/></svg>',d:'Zeigt dir die aktuelle Patrone'},
  dose:{n:'Erwachsenen-Cola',i:'<svg class="br-sv" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M7 9h10M7 15h10M10 3.5V2h4"/><path d="M9.5 12h5"/></svg>',d:'Wirft die aktuelle Patrone aus'},
- saege:{n:'Säge-Fernbedienung',i:'',d:'Die Kreissäge über dem Tisch sägt den Lauf ab: nächster Schuss doppelt'},
+ saege:{n:'Säge von Rasul',i:'',d:'Die Säge von Rasul sägt den Lauf ab: nächster Schuss doppelt'},
  handy:{n:'iPhone (1 % Akku)',i:'<svg class="br-sv" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.6"/><path d="M10.5 4h3"/><rect x="9.5" y="10" width="5" height="3" rx=".6"/><path d="M15 11v1"/></svg>',d:'Verrät dir eine spätere Patrone – bevor der Akku stirbt'},
  umk:{n:'NICHT-DRÜCKEN-Knopf',i:'<svg class="br-sv" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="15" width="18" height="5" rx="1"/><path d="M6 15a6 6 0 0 1 12 0"/><path d="M12 3v3M5.5 5l1.8 2M18.5 5l-1.8 2"/></svg>',d:'Scharf wird leer, leer wird scharf'},
  adr:{n:'Minz-Balsam',i:'<svg class="br-sv" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v6c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M12 6.7l.8 1.4 1.6.2-1.2 1 .3 1.5-1.5-.7-1.5.7.3-1.5-1.2-1 1.6-.2z"/></svg>',d:'Dose aufschrauben, kühlen Balsam unter die Nase reiben – hellwach! – und blitzschnell jemandem einen Gegenstand klauen'},
@@ -2597,7 +2600,7 @@ function apply(s,w,t,arg,stolen,idx){const N=s.names[w],pre=stolen?s.log+' ':'',
  else if(t==='pill'){if(rnd(2)){const o=s.hp[w];s.hp[w]=Math.min(s.mx,o+2);e.r=s.hp[w]-o;e.ok=1;s.log=pre+N+' isst Dosenbrot von 1945: schmeckt erstaunlich gut, +'+e.r+' Leben!'}else{e.ok=0;s.log=pre+N+' isst Dosenbrot von 1945: total verschimmelt, −1 Leben!';e.bad=1}}
  else if(t==='lupe'){if(s.pos<s.mag.length)s.kn[w][s.ld+':'+s.pos]=s.mag[s.pos];e.pv=s.mag[s.pos]?1:0;s.log=pre+N+' setzt die Röntgenbrille auf … und grinst.'}
  else if(t==='dose'){const v=s.mag[s.pos];s.pos++;e.v=v?1:0;s.log=pre+N+' trinkt Erwachsenen-Cola, rülpst und wirft eine '+(v?'scharfe Patrone':'Platzpatrone')+' aus.'}
- else if(t==='saege'){if(s.saw){s.it[w].push('saege');return note('Die Säge ist schon dran.')}s.saw=true;s.log=pre+N+' drückt auf die Fernbedienung: Die Kreissäge fährt runter und sägt den Revolverlauf ab. Nächster Schuss doppelt!'}
+ else if(t==='saege'){if(s.saw){s.it[w].push('saege');return note('Die Säge von Rasul ist schon dran.')}s.saw=true;s.log=pre+N+' drückt auf die Fernbedienung: Die Säge von Rasul fährt runter und sägt den Revolverlauf ab. Nächster Schuss doppelt!'}
  else if(t==='handy'){const r=s.mag.length-s.pos;if(r>1){const k=s.pos+1+rnd(r-1);s.kn[w][s.ld+':'+k]=s.mag[k];e.pv=(k-s.pos+1)+':'+(s.mag[k]?1:0)}else e.pv='0';s.log=pre+N+' telefoniert mit 1 % Akku …'}
  else if(t==='umk'){const k=s.ld+':'+s.pos;s.mag[s.pos]=!s.mag[s.pos];s.order.forEach(id=>{if(id!==w&&s.kn[id])delete s.kn[id][k]});if(s.kn[w]&&k in s.kn[w])s.kn[w][k]=s.mag[s.pos];s.log=pre+N+' drückt den Knopf, auf dem NICHT DRÜCKEN steht. Was ist die Patrone jetzt?'}
  else if(t==='fern'){s.dir=-s.dir;s.log=pre+N+' reißt den großen Hebel an der Wand runter: Die Reihenfolge dreht sich um!'}
@@ -2800,7 +2803,7 @@ __add('click',e=>{const t=e.target,id=t.id,cl=x=>t.closest&&t.closest(x);
   if(d.sh!==undefined){if(mode)return;sel=null;shoot(d.sh)}
   else if(d.it!==undefined){sel=null;if(chained(G,me))return note('Du bist an den Stuhl gekettet – keine Gegenstände mehr.');const t=G.it[me][+d.it];if(t==='adr'){if(!G.order.some(o=>o!==me&&(G.it[o]||[]).some(x=>x!=='adr')))return note('Niemand hat etwas zum Klauen.');mode='adr';pend=+d.it;return render()}
    if(TGI[t]){if(!alv(G).some(o=>o!==me&&TGI[t].ok(G,o)))return note(TGI[t].no);mode=t;pend=+d.it;return render()}
-   if(t==='saege'&&G.saw)return note('Die Säge ist schon dran.');useItem(+d.it)}
+   if(t==='saege'&&G.saw)return note('Die Säge von Rasul ist schon dran.');useItem(+d.it)}
   else if(d.st!==undefined&&mode==='adr'){mode='';useItem(pend,me,d.st)}
   else if(d.jm!==undefined&&TGI[mode]){if(!TGI[mode].ok(G,d.jm))return note(TGI[mode].dup);mode='';useItem(pend,me,d.jm)}}});
 let pend=0,s3=null,s3p=null,sel=null;const glOK=hasGL();let use3d=glOK&&ls('gb_2d')!=='1';
